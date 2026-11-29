@@ -65,7 +65,7 @@ und **Fettungen** erlaubt – aber nur, wenn es der Sache dient, nicht als
 Standard.
 ```
 
-Optional (bisher ungenutzt, aber vom Template unterstützt): `frage:` für
+Optional (vom Template und vom Admin-Editor unterstützt): `frage:` für
 einen separaten „Frage für heute"-Kasten.
 
 ### Regel für Vers-für-Vers-Serien
