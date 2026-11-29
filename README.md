@@ -15,29 +15,42 @@ Der einfachste Weg – ganz ohne Dateien, GitHub oder Programme: die Verwaltung
 unter **`/admin/`** (also z. B. `https://gfdt-andachten.de/admin/`).
 
 Dort kannst du dich mit einem Passwort anmelden und Andachten **anlegen,
-bearbeiten und löschen**. Ein eingebauter Text-Editor bietet Knöpfe für
-Fettdruck, Überschriften, Zitate und Listen.
+bearbeiten und löschen**. Die Oberfläche ist fürs Handy gebaut und lässt sich über
+„Zum Startbildschirm hinzufügen“ wie eine eigene App öffnen.
 
 Besonderheiten:
 
-- **Liste mit Vorschau & Bearbeiten:** Jede Andacht hat zwei Knöpfe – *Vorschau*
-  (öffnet sie direkt in der Ansicht, ohne etwas zu ändern) und *Bearbeiten*.
-- **Vorschau:** Auch im Editor zeigt der Reiter *Vorschau* sofort, wie die Andacht
-  später auf der Seite aussieht – ohne sie zu veröffentlichen.
-- **Auto-Speichern:** Während des Schreibens wird dein Text laufend im Browser
+- **Übersicht:** Oben zeigt eine Leiste die **nächsten 14 Tage** – freie Tage
+  erkennst du am „+“, ein Tipp legt dort eine neue Andacht an bzw. öffnet die
+  vorhandene. Darunter folgt die Liste nach Monaten, mit **Suche** (Titel,
+  Bibelstelle, Datum) und Filtern *Entwürfe / Geplant / Online*. Ein Tipp auf eine
+  Zeile öffnet die Andacht.
+- **Entwurf einfügen:** Über das Menü (⋮) lässt sich ein fertiger Entwurf mit
+  Kopfteil (`---` titel, losung, stelle, beschreibung, schlagwoerter, frage `---`),
+  z. B. von Claude, auf einmal einfügen – alle Felder werden automatisch ausgefüllt.
+- **Schreiben:** Die Symbolleiste (fett, kursiv, Zwischenüberschrift, „…“, Zitat,
+  Listen, Link) bleibt beim Scrollen oben stehen. Ein **Wortzähler** zeigt das Ziel
+  von 250–450 Wörtern. Der **Fokus-Modus** blendet alles außer dem Text aus.
+  Kurzbeschreibung, Schlagwörter und die optionale **Frage für heute** stehen
+  unter *Weitere Angaben*.
+- **Vorschau:** Das Augen-Symbol oben zeigt sofort, wie die Andacht später auf der
+  Seite aussieht – ohne sie zu veröffentlichen.
+- **Auto-Speichern:** Während des Schreibens wird dein Text laufend auf dem Gerät
   gesichert. Wenn du unterbrichst oder den Tab schließt, kannst du beim nächsten
-  Öffnen weiterschreiben.
-- **Entwurf oder Veröffentlichen:** *Als Entwurf speichern* legt die Andacht ab,
-  ohne sie öffentlich zu zeigen (in der Liste als „Entwurf“ markiert). Du kannst
-  sie später – auch von einem anderen Gerät – weiterbearbeiten und dann per
-  *Veröffentlichen* live schalten. Beim Veröffentlichen wird – sobald die Andacht
-  online ist – automatisch per Telegram benachrichtigt.
+  Öffnen weiterschreiben. Die Zurück-Geste des Handys führt zur Liste und fragt
+  bei ungespeicherten Änderungen nach.
+- **Entwurf, Veröffentlichen, Einplanen:** *Entwurf* legt die Andacht ab, ohne
+  sie öffentlich zu zeigen. *Veröffentlichen* (bzw. *Einplanen* bei einem
+  künftigen Datum) schaltet sie live; sobald sie online ist, wird automatisch per
+  Telegram/E-Mail benachrichtigt.
 - **Korrektur & manuelles Melden:** Bei einer **bereits veröffentlichten** Andacht
   heißt der Speichern-Knopf *Korrektur speichern* – so lässt sich ein Tippfehler
-  ausbessern, **ohne erneut** per Telegram zu benachrichtigen. Ein zweiter Knopf,
-  *Per Telegram benachrichtigen*, stößt die Meldung bei Bedarf **von Hand** an
-  (z. B. falls sie beim Veröffentlichen einmal nicht ankam). Er sendet nur, wenn
-  die Andacht **wirklich schon online** ist – sonst gibt es eine klare Meldung.
+  ausbessern, **ohne erneut** zu benachrichtigen. Im Menü (⋮) stößt *Per Telegram
+  benachrichtigen* die Meldung bei Bedarf **von Hand** an (nur, wenn die Andacht
+  wirklich schon online ist). Dort finden sich auch *Auf der Website ansehen*,
+  *Zurück zum Entwurf machen* und *Löschen*.
+- **Werkzeuge & Tests:** Telegram-Test, Newsletter-Test und Test-Mail liegen im
+  Menü der Liste unter *Werkzeuge & Tests*, ebenso *Abmelden*.
 
 Gespeichert wird direkt ins GitHub-Repository; kurz darauf baut Vercel die Seite
 automatisch neu (dauert meist 1–2 Minuten). Es gibt keine zusätzliche Datenbank.
@@ -117,10 +130,11 @@ Nach dem Eintragen einmal neu deployen. Danach ist `/admin/` einsatzbereit.
 > ist), steht im Abschnitt
 > [„Vorplanen & Benachrichtigung“](#vorplanen--benachrichtigung).
 >
-> Im Admin-Bereich zeigt ein **Mini-Kalender** unter dem Datumsfeld, an welchen
-> Tagen schon etwas hinterlegt ist (grün = veröffentlicht, gold = Entwurf); ein
-> Klick wählt den Tag. Ist der gewählte Tag bereits belegt, erscheint ein Hinweis
-> mit einem Knopf, um die vorhandene Andacht bzw. den Entwurf direkt zu öffnen.
+> Im Admin-Bereich öffnet ein Tipp auf das Datum einen **Kalender**, der zeigt, an
+> welchen Tagen schon etwas hinterlegt ist (grün = veröffentlicht, gold = Entwurf).
+> Ein freier Tag wird direkt übernommen. Bei einem belegten Tag kannst du die
+> vorhandene Andacht öffnen oder das Datum trotzdem wählen; im Editor erscheint
+> dann ein Hinweis auf die Doppelbelegung.
 
 ---
 
@@ -245,7 +259,7 @@ nächsten Anlauf.
 
 **Falls eine Meldung einmal nicht ankommt:** Im Admin-Bereich lässt sich die
 Telegram-Nachricht für eine **bereits veröffentlichte** Andacht von Hand
-nachholen – über *Per Telegram benachrichtigen* im Editor (Endpunkt
+nachholen – über *Per Telegram benachrichtigen* im Menü (⋮) des Editors (Endpunkt
 [`api/andacht-melden.js`](api/andacht-melden.js)). Der Versand erfolgt nur, wenn
 die Andacht schon online erreichbar ist.
 
@@ -292,7 +306,7 @@ rückwirkenden Versand verbucht.
    `BREVO_API_KEY`, `BREVO_LIST_ID`, `BREVO_SENDER_EMAIL`, optional
    `BREVO_SENDER_NAME` und `NEWSLETTER_SECRET`. Danach **neu deployen** – erst dann
    erscheint das E-Mail-Feld im Abo-Menü.
-6. Im Admin-Bereich prüft der Knopf **„Newsletter (E-Mail) testen“** die
+6. Im Admin-Bereich prüft unter *Werkzeuge & Tests* der Knopf **„Newsletter testen“** die
    Einrichtung und schickt eine Testmail an die Absender-Adresse
    ([`api/newsletter-test.js`](api/newsletter-test.js)).
 
@@ -479,6 +493,7 @@ src/
   _data/features.js        Bau-Schalter (z. B. E-Mail-Abo nur, wenn Brevo gesetzt)
   _includes/               Vorlagen (Layouts, Kopf, Fuß)
   admin-static/index.html  Admin-Oberfläche (erreichbar unter /admin/)
+  admin-static/manifest.webmanifest  macht /admin/ als App installierbar
   andachten/               eine Markdown-Datei je Andacht  ← hier schreibst du
   andachten/andachten.11tydata.js  blendet Entwürfe & vordatierte Andachten aus
   assets/                  Bilder, Logo, Favicon, Vorschaubild (og-bild.jpg)

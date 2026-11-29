@@ -1,0 +1,13 @@
+{
+  "name": "Gerüstet für den Tag – Verwaltung",
+  "short_name": "GfdT Admin",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#1f3550",
+  "lang": "de",
+  "icons": [
+    { "src": "/assets/logo-rund.png", "sizes": "640x640", "type": "image/png", "purpose": "any" }
+  ]
+}

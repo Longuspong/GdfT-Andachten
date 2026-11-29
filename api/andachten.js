@@ -113,7 +113,7 @@ function frontMatterZeile(schluessel, wert) {
   return `${schluessel}: ${JSON.stringify(String(wert).trim())}`;
 }
 
-function baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, inhalt, entwurf }) {
+function baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, frage, inhalt, entwurf }) {
   const zeilen = ["---"];
   // "entwurf: true" wird als echter YAML-Boolean geschrieben, damit Eleventy
   // die Andacht zuverlässig aus der öffentlichen Seite ausschließt. Bei einer
@@ -125,6 +125,7 @@ function baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, inhalt,
     ["stelle", stelle],
     ["beschreibung", beschreibung],
     ["schlagwoerter", schlagwoerter],
+    ["frage", frage],
   ].forEach(([schluessel, wert]) => {
     const zeile = frontMatterZeile(schluessel, wert);
     if (zeile) zeilen.push(zeile);
@@ -199,6 +200,7 @@ module.exports = async (req, res) => {
           stelle: data.stelle || "",
           beschreibung: data.beschreibung || "",
           schlagwoerter: Array.isArray(data.schlagwoerter) ? data.schlagwoerter : [],
+          frage: data.frage || "",
           entwurf: data.entwurf === true,
           inhalt,
         });
@@ -218,6 +220,7 @@ module.exports = async (req, res) => {
               datei: item.name,
               datum: datumMatch ? datumMatch[1] : "",
               titel: data.titel || item.name,
+              stelle: data.stelle || "",
               entwurf: data.entwurf === true,
             };
           } catch {
@@ -232,7 +235,7 @@ module.exports = async (req, res) => {
 
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-      const { titel, losung, stelle, beschreibung, schlagwoerter, inhalt, datum } = body;
+      const { titel, losung, stelle, beschreibung, schlagwoerter, frage, inhalt, datum } = body;
       const entwurf = body.entwurf === true;
 
       if (!titel) {
@@ -256,7 +259,7 @@ module.exports = async (req, res) => {
         zaehler++;
       }
 
-      const inhaltDatei = baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, inhalt, entwurf });
+      const inhaltDatei = baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, frage, inhalt, entwurf });
       const nachricht = entwurf ? `Entwurf gespeichert: ${titel}` : `Andacht veröffentlicht: ${titel}`;
       await putFile(`${ORDNER}/${dateiname}`, inhaltDatei, nachricht);
       await imHintergrund(benachrichtige({ datei: dateiname, datum, titel, beschreibung, entwurf }));
@@ -266,7 +269,7 @@ module.exports = async (req, res) => {
 
     if (req.method === "PUT") {
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-      const { datei, sha, titel, losung, stelle, beschreibung, schlagwoerter, inhalt, datum } = body;
+      const { datei, sha, titel, losung, stelle, beschreibung, schlagwoerter, frage, inhalt, datum } = body;
       const entwurf = body.entwurf === true;
 
       if (!datei || !sha) {
@@ -287,7 +290,7 @@ module.exports = async (req, res) => {
       let slug = slugify(body.slug || titel);
       if (!slug) slug = "andacht";
       const neuerName = `${datum}-${slug}.md`;
-      const inhaltDatei = baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, inhalt, entwurf });
+      const inhaltDatei = baueDatei({ titel, losung, stelle, beschreibung, schlagwoerter, frage, inhalt, entwurf });
       const nachricht = entwurf ? `Entwurf aktualisiert: ${titel}` : `Andacht veröffentlicht: ${titel}`;
 
       if (neuerName === alterName) {

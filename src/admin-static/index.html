@@ -2,46 +2,65 @@
 <html lang="de">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Admin · Gerüstet für den Tag</title>
-<!-- Dieselben (selbst gehosteten) Schriften wie die öffentliche Seite, damit
-     der Admin-Bereich zur restlichen Website passt. -->
+<!-- Als App auf dem Startbildschirm nutzbar (eigenes Fenster ohne Browserleiste). -->
+<link rel="manifest" href="/admin/manifest.webmanifest" />
+<meta name="theme-color" content="#1f3550" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141a22" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="GfdT Admin" />
+<link rel="apple-touch-icon" href="/assets/logo-rund.png" />
+<link rel="icon" href="/assets/favicon.png" />
+<!-- Dieselben (selbst gehosteten) Schriften wie die öffentliche Seite. -->
 <link rel="stylesheet" href="/css/fonts.css" />
 <style>
   /* -----------------------------------------------------------------------
-     Farben & Maße – bewusst an die öffentliche Seite (src/css/style.css)
-     angelehnt: warmes Pergament, Navy, Gold. Inklusive Dunkelmodus, der
-     der System-/Browsereinstellung folgt.
+     Farben & Maße – an die öffentliche Seite (src/css/style.css) angelehnt:
+     warmes Pergament, Navy, Gold. Dunkelmodus folgt der Systemeinstellung.
+     Aufbau „mobil zuerst“: App-Kopf oben, eine Aktionsleiste unten, alles
+     Weitere in Menüs/Blättern (Bottom Sheets), damit beim Schreiben möglichst
+     viel Platz für den Text bleibt.
      ----------------------------------------------------------------------- */
   :root {
-    --grund: #f6f1e7;          /* Seitenhintergrund (Pergament) */
-    --flaeche: #fffdf8;        /* Karten */
-    --flaeche-2: #f3ede0;      /* leicht abgesetzte Flächen (Symbolleiste) */
+    --grund: #f6f1e7;
+    --flaeche: #fffdf8;
+    --flaeche-2: #f3ede0;
     --text: #29303a;
     --text-leise: #6a6f78;
-    --primaer: #1f3550;        /* Navy */
-    --primaer-hell: #3c5f80;   /* Stahlblau */
+    --primaer: #1f3550;
+    --primaer-hell: #3c5f80;
     --auf-primaer: #ffffff;
-    --akzent: #c39a45;         /* Gold */
-    --akzent-dunkel: #a67f34;
-    --rand: #e6ddca;           /* feine Linien */
+    --kopf: #1f3550;
+    --auf-kopf: #ffffff;
+    --akzent: #c39a45;
+    --rand: #e6ddca;
     --rand-stark: #d8ccae;
     --rot: #b3261e;
     --rot-bg: #fdf1f0;
     --gruen: #1e7d4b;
+    --gruen-bg: #e7f4ec;
     --gold-bg: #fbf3dc;
     --gold-text: #6b551f;
-    --radius: 12px;
-    --radius-klein: 9px;
-    --schatten: 0 1px 2px rgba(20, 20, 40, 0.04), 0 8px 24px rgba(20, 20, 40, 0.06);
+    --blau-bg: #e6eef6;
+    --blau-text: #2d4d6e;
+    --radius: 14px;
+    --radius-klein: 10px;
+    --schatten: 0 1px 2px rgba(20, 20, 40, 0.05), 0 8px 24px rgba(20, 20, 40, 0.07);
+    --schatten-hoch: 0 -4px 24px rgba(20, 20, 40, 0.10);
     --ring: 0 0 0 3px rgba(60, 95, 128, 0.28);
     --schrift-titel: "Lora", Georgia, "Times New Roman", serif;
     --schrift-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --oben: env(safe-area-inset-top, 0px);
+    --unten: env(safe-area-inset-bottom, 0px);
+    --kopf-h: 56px;
+    --leiste-h: 68px;
   }
-
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root {
       --grund: #141a22;
       --flaeche: #1c2530;
       --flaeche-2: #232e3b;
@@ -50,16 +69,21 @@
       --primaer: #b7cae0;
       --primaer-hell: #d3e0ee;
       --auf-primaer: #14202e;
+      --kopf: #0f1722;
+      --auf-kopf: #e8e5dc;
       --akzent: #d8b264;
-      --akzent-dunkel: #e6c583;
       --rand: #2c3644;
       --rand-stark: #3a4658;
       --rot: #f0908a;
       --rot-bg: #3a1f1d;
       --gruen: #6fce9c;
+      --gruen-bg: #1b3326;
       --gold-bg: #33301f;
       --gold-text: #e4cf92;
+      --blau-bg: #1f2e40;
+      --blau-text: #b7cae0;
       --schatten: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+      --schatten-hoch: 0 -4px 24px rgba(0, 0, 0, 0.45);
       --ring: 0 0 0 3px rgba(183, 202, 224, 0.30);
     }
   }
@@ -72,663 +96,812 @@
     background: var(--grund);
     color: var(--text);
     line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.sheet-offen { overflow: hidden; }
+  button { font-family: inherit; color: inherit; }
+  [hidden], .versteckt { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* --- Lade-Linie (dünn, ganz oben) --- */
+  .lade-linie {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 200;
+    overflow: hidden; pointer-events: none;
+  }
+  .lade-linie::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+    background: var(--akzent);
+    animation: lade-lauf 1s ease-in-out infinite;
+  }
+  @keyframes lade-lauf { from { left: -40%; } to { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .lade-linie::before { animation: none; width: 100%; left: 0; } }
+
+  /* --- App-Kopf --- */
+  .appbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 0.25rem;
+    min-height: calc(var(--kopf-h) + var(--oben));
+    padding: var(--oben) max(0.4rem, env(safe-area-inset-right)) 0 max(0.4rem, env(safe-area-inset-left));
+    background: var(--kopf); color: var(--auf-kopf);
+  }
+  .appbar__titel { flex: 1 1 auto; min-width: 0; padding: 0 0.5rem; }
+  .appbar__titel h1 {
+    margin: 0; font-family: var(--schrift-titel); font-weight: 600; font-size: 1.1rem; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .appbar__unter {
+    display: block; font-size: 0.72rem; opacity: 0.75; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .appbar__unter:empty { display: none; }
+  .ikon-knopf {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: transparent; border: none; color: inherit; cursor: pointer; padding: 0;
+  }
+  .ikon-knopf:hover { background: rgba(127, 127, 127, 0.16); }
+  .ikon-knopf:active { background: rgba(127, 127, 127, 0.26); }
+  .ikon-knopf[aria-pressed="true"] { background: rgba(255, 255, 255, 0.2); }
+  .ikon-knopf svg { width: 24px; height: 24px; display: block; }
+
+  main.ansicht {
+    max-width: 760px; margin: 0 auto;
+    padding: 1rem max(1rem, env(safe-area-inset-right)) calc(6rem + var(--unten)) max(1rem, env(safe-area-inset-left));
   }
 
-  /* --- Kopfzeile --- */
-  header.kopf {
-    background: var(--primaer);
-    color: #fff;
-    padding: 0.9rem 1.1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    position: sticky;
-    top: 0;
-    z-index: 20;
+  /* --- Knöpfe --- */
+  .knopf {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    min-height: 48px; padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-klein); border: 1px solid transparent;
+    font-size: 1rem; font-weight: 600; cursor: pointer; text-decoration: none;
   }
-  header.kopf h1 {
-    font-family: var(--schrift-titel);
-    font-size: 1.1rem;
-    margin: 0;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-  }
-  header.kopf button {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    color: #fff;
-    border-radius: 8px;
-    padding: 0.45rem 0.85rem;
-    cursor: pointer;
-    font-size: 0.85rem;
-    min-height: 40px;
-  }
-  header.kopf button:hover { background: rgba(255, 255, 255, 0.15); }
-
-  main { max-width: 780px; margin: 0 auto; padding: 1.5rem 1rem 5rem; }
+  .knopf:disabled { opacity: 0.55; cursor: default; }
+  .knopf.primaer { background: var(--primaer); color: var(--auf-primaer); }
+  .knopf.primaer:hover:not(:disabled) { background: var(--primaer-hell); }
+  .knopf.sekundaer { background: var(--flaeche); color: var(--primaer); border-color: var(--rand-stark); }
+  .knopf.sekundaer:hover:not(:disabled) { background: var(--flaeche-2); }
+  .knopf.gefahr-voll { background: var(--rot); color: #fff; }
+  .knopf.klein { min-height: 38px; padding: 0.35rem 0.8rem; font-size: 0.88rem; }
+  .knopf.breit { width: 100%; }
 
   .karte {
-    background: var(--flaeche);
-    border: 1px solid var(--rand);
-    border-radius: var(--radius);
-    padding: 1.25rem;
-    margin-bottom: 1.25rem;
-    box-shadow: var(--schatten);
+    background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius);
+    padding: 1.1rem; margin-bottom: 1rem; box-shadow: var(--schatten);
   }
 
   /* --- Login --- */
-  #login-ansicht { max-width: 380px; margin: 3rem auto; }
-  #login-ansicht h2 { margin-top: 0; font-family: var(--schrift-titel); }
-  #login-ansicht input[type="password"] {
+  #login-ansicht main { max-width: 400px; padding-top: 3rem; }
+  .login-logo { display: block; width: 72px; height: 72px; margin: 0 auto 1rem; border-radius: 50%; }
+  #login-ansicht h2 { margin: 0 0 0.25rem; font-family: var(--schrift-titel); text-align: center; }
+  #login-ansicht p.leise { text-align: center; }
+  .leise { color: var(--text-leise); font-size: 0.9rem; }
+
+  /* --- Formularfelder --- */
+  .feld { margin-top: 1.1rem; }
+  .feld > label, .feld-label {
+    display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-leise); margin: 0 0 0.35rem;
+  }
+  .feld-fuss { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.78rem; color: var(--text-leise); margin-top: 0.3rem; }
+  input[type="text"], input[type="date"], input[type="email"], input[type="password"], input[type="search"], textarea {
     width: 100%;
     padding: 0.7rem 0.8rem;
     border: 1px solid var(--rand-stark);
     border-radius: var(--radius-klein);
-    background: var(--flaeche);
-    color: var(--text);
-    font-size: 1rem;
-    margin: 0.75rem 0;
-    font-family: inherit;
-  }
-  #login-ansicht button {
-    width: 100%;
-    padding: 0.75rem;
-    background: var(--primaer);
-    color: var(--auf-primaer);
-    border: none;
-    border-radius: var(--radius-klein);
-    font-size: 1rem;
-    cursor: pointer;
-    min-height: 48px;
-  }
-  #login-ansicht button:hover { background: var(--primaer-hell); }
-
-  /* --- Liste --- */
-  .listen-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
-  .listen-kopf h2 { margin: 0; font-size: 1.25rem; font-family: var(--schrift-titel); }
-
-  button.primaer {
-    background: var(--primaer);
-    color: var(--auf-primaer);
-    border: none;
-    border-radius: var(--radius-klein);
-    padding: 0.6rem 1.05rem;
-    cursor: pointer;
-    font-size: 0.92rem;
-    font-weight: 600;
-    min-height: 44px;
-  }
-  button.primaer:hover { background: var(--primaer-hell); }
-  button.sekundaer {
-    background: var(--flaeche);
-    color: var(--primaer);
-    border: 1px solid var(--rand-stark);
-    border-radius: var(--radius-klein);
-    padding: 0.55rem 0.9rem;
-    cursor: pointer;
-    font-size: 0.9rem;
-    min-height: 44px;
-  }
-  button.sekundaer:hover { background: var(--flaeche-2); }
-  button.gefahr {
-    background: var(--flaeche);
-    color: var(--rot);
-    border: 1px solid var(--rot);
-    border-radius: var(--radius-klein);
-    padding: 0.55rem 0.9rem;
-    cursor: pointer;
-    font-size: 0.9rem;
-    min-height: 44px;
-  }
-  button.gefahr:hover { background: var(--rot-bg); }
-
-  ul#liste { list-style: none; margin: 0; padding: 0; }
-  ul#liste li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--rand);
-  }
-  ul#liste li:last-child { border-bottom: none; }
-  .eintrag-info { display: flex; flex-direction: column; min-width: 0; gap: 0.15rem; }
-  .eintrag-titel-zeile { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-  .eintrag-titel { font-weight: 600; }
-  .eintrag-datum { font-size: 0.82rem; color: var(--text-leise); }
-  .eintrag-aktionen { display: flex; gap: 0.5rem; flex-shrink: 0; }
-  .badge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 0.12rem 0.55rem;
-    border-radius: 999px;
-    background: var(--gold-bg);
-    color: var(--gold-text);
-    border: 1px solid var(--rand-stark);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-  }
-
-  /* --- Editor-Kopf & Umschalter --- */
-  .editor-kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
-  .editor-kopf h2 { margin: 0; font-size: 1.25rem; font-family: var(--schrift-titel); }
-  .umschalter { display: inline-flex; border: 1px solid var(--rand-stark); border-radius: var(--radius-klein); overflow: hidden; }
-  .umschalter button {
-    background: var(--flaeche);
-    color: var(--primaer);
-    border: none;
-    padding: 0.5rem 1rem;
-    cursor: pointer;
-    font-size: 0.88rem;
-    min-height: 42px;
-  }
-  .umschalter button + button { border-left: 1px solid var(--rand-stark); }
-  .umschalter button.aktiv { background: var(--primaer); color: var(--auf-primaer); }
-
-  /* --- Formularfelder --- */
-  label { display: block; font-size: 0.85rem; font-weight: 700; margin: 1.1rem 0 0.35rem; }
-  label .hinweis { font-weight: 400; color: var(--text-leise); }
-  .feld-hinweis { font-size: 0.78rem; color: var(--text-leise); margin: 0.3rem 0 0; }
-
-  input[type="text"], input[type="date"], textarea {
-    width: 100%;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--rand-stark);
-    border-radius: var(--radius-klein);
-    font-size: 1rem;
+    font-size: 1rem; /* ≥ 16px: kein automatisches Hineinzoomen auf iOS */
     font-family: inherit;
     background: var(--flaeche);
     color: var(--text);
     line-height: 1.5;
   }
-  input[type="text"]:focus, input[type="date"]:focus, textarea:focus {
-    outline: none;
-    border-color: var(--primaer-hell);
-    box-shadow: var(--ring);
-  }
-  /* Automatisch mitwachsende Felder (Losung, Kurzbeschreibung): kein manuelles
-     Ziehen, die Höhe folgt dem Text. */
+  input:focus, textarea:focus { outline: none; border-color: var(--primaer-hell); box-shadow: var(--ring); }
   textarea.auto-wachsen { resize: none; overflow: hidden; }
-  #feld-losung { min-height: 3rem; }
-  #feld-beschreibung { min-height: 3.4rem; }
+  #feld-titel { font-family: var(--schrift-titel); font-size: 1.25rem; font-weight: 600; }
+  #feld-losung { font-family: var(--schrift-titel); font-style: italic; min-height: 3rem; }
 
-  /* --- Markdown-Editor (eigene, mobil-freundliche Symbolleiste über einem
-         echten Textfeld – so funktioniert die Rechtschreib-/Grammatikprüfung
-         und Autokorrektur des Geräts) --- */
-  .mdeditor {
-    margin-top: 0.35rem;
-    border: 1px solid var(--rand-stark);
-    border-radius: var(--radius-klein);
-    background: var(--flaeche);
-    overflow: hidden;
+  /* --- Liste --- */
+  .suche { position: relative; }
+  .suche svg { position: absolute; left: 0.8rem; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--text-leise); pointer-events: none; }
+  .suche input { padding-left: 2.4rem; border-radius: 999px; }
+  .chips { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.75rem 0 0.25rem; scrollbar-width: none; margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.35rem;
+    min-height: 36px; padding: 0.3rem 0.85rem; border-radius: 999px;
+    border: 1px solid var(--rand-stark); background: var(--flaeche); color: var(--text);
+    font-size: 0.88rem; cursor: pointer;
   }
-  .mdeditor:focus-within { border-color: var(--primaer-hell); box-shadow: var(--ring); }
-  .mdeditor__leiste {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.15rem;
-    padding: 0.35rem;
-    background: var(--flaeche-2);
-    border-bottom: 1px solid var(--rand);
-  }
-  .mdeditor__leiste button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 42px;
-    height: 42px;
-    padding: 0 0.5rem;
-    background: transparent;
-    color: var(--text);
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 1rem;
-  }
-  .mdeditor__leiste button:hover { background: var(--flaeche); border-color: var(--rand); }
-  .mdeditor__leiste button:active { background: var(--rand); }
-  .mdeditor__leiste button.aktiv { background: var(--primaer); color: var(--auf-primaer); }
-  .mdeditor__leiste .fett { font-weight: 800; }
-  .mdeditor__leiste .kursiv { font-style: italic; font-family: var(--schrift-titel); }
-  .mdeditor__leiste .ueberschrift { font-weight: 800; }
-  .mdeditor__leiste svg { width: 20px; height: 20px; display: block; }
-  .mdeditor__trenner { width: 1px; align-self: stretch; margin: 0.25rem 0.25rem; background: var(--rand); }
-  .mdeditor__spacer { flex: 1 1 auto; }
-  #feld-inhalt {
-    border: none;
-    border-radius: 0;
-    background: var(--flaeche);
-    min-height: 340px;
-    resize: none;
-    overflow: hidden;
-    padding: 0.9rem;
-    line-height: 1.65;
-  }
-  #feld-inhalt:focus { box-shadow: none; }
-  .md-hilfe {
-    padding: 0.75rem 0.9rem;
-    border-top: 1px solid var(--rand);
-    background: var(--flaeche-2);
-    font-size: 0.85rem;
-    color: var(--text-leise);
-  }
-  .md-hilfe code {
-    background: var(--flaeche);
-    border: 1px solid var(--rand);
-    border-radius: 5px;
-    padding: 0.05rem 0.35rem;
-    font-size: 0.82em;
-    color: var(--text);
-  }
-  .md-hilfe ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
-  .md-hilfe li { margin: 0.2rem 0; }
+  .chip[aria-pressed="true"] { background: var(--primaer); color: var(--auf-primaer); border-color: var(--primaer); }
+  .chip .zahl { font-size: 0.75rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
 
-  /* --- Aktionsleiste (klebt am unteren Rand, damit sie mobil immer griffbereit ist) --- */
-  .form-aktionen {
-    display: flex;
-    gap: 0.6rem;
-    margin: 1.5rem -1.25rem -1.25rem;
-    padding: 0.85rem 1.25rem;
-    flex-wrap: wrap;
-    position: sticky;
-    bottom: 0;
-    background: var(--flaeche);
-    border-top: 1px solid var(--rand);
-    border-radius: 0 0 var(--radius) var(--radius);
-    z-index: 10;
+  .abschnitt-titel {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text-leise); margin: 1.25rem 0 0.5rem;
   }
-  .form-aktionen .luecke { flex: 1 1 auto; }
+  .abschnitt-titel .leise { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.8rem; }
 
-  .status { font-size: 0.88rem; margin-top: 0.7rem; min-height: 1.2em; }
-  .status.fehler { color: var(--rot); }
-  .status.erfolg { color: var(--gruen); }
-  .versteckt { display: none !important; }
-
-  /* --- Lade-Hinweis (oben, gegen Doppelklicks) --- */
-  .lade-anzeige {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    padding: 0.55rem 1rem;
-    padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
-    background: var(--primaer);
-    color: var(--auf-primaer);
-    font: 600 0.85rem/1 var(--schrift-text);
-    box-shadow: var(--schatten);
+  .tage { display: flex; gap: 0.45rem; overflow-x: auto; margin: 0 -1rem; padding: 0.1rem 1rem 0.4rem; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .tage::-webkit-scrollbar { display: none; }
+  .tag-kachel {
+    flex: 0 0 auto; scroll-snap-align: start;
+    width: 3.6rem; padding: 0.45rem 0 0.5rem; border-radius: 12px;
+    border: 1px solid var(--rand-stark); background: var(--flaeche);
+    display: flex; flex-direction: column; align-items: center; gap: 0.1rem; cursor: pointer;
   }
-  .lade-anzeige__punkt {
-    width: 0.7rem; height: 0.7rem;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-    border-top-color: transparent;
-    animation: lade-dreh 0.7s linear infinite;
-  }
-  @keyframes lade-dreh { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .lade-anzeige__punkt { animation: none; }
-  }
+  .tag-kachel .wt { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-leise); }
+  .tag-kachel .nr { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tag-kachel .mark { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; line-height: 1; }
+  .tag-kachel.frei { border-style: dashed; background: transparent; }
+  .tag-kachel.frei .mark { color: var(--text-leise); font-size: 1.1rem; }
+  .tag-kachel.veroeff .mark { color: var(--gruen); }
+  .tag-kachel.entwurf { background: var(--gold-bg); }
+  .tag-kachel.entwurf .mark { color: var(--gold-text); }
+  .tag-kachel.heute { border-color: var(--akzent); border-width: 2px; }
 
-  /* Telegram-Diagnose am Ende der Liste (dezent abgesetzt). */
-  .telegram-test { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rand); }
-  .telegram-test .status { white-space: pre-line; }
+  .monat-titel {
+    position: sticky; top: calc(var(--kopf-h) + var(--oben)); z-index: 5;
+    margin: 1rem -1rem 0; padding: 0.45rem 1rem;
+    background: var(--grund);
+    font-family: var(--schrift-titel); font-weight: 600; font-size: 0.98rem;
+  }
+  .eintraege { list-style: none; margin: 0; padding: 0; background: var(--flaeche); border: 1px solid var(--rand); border-radius: var(--radius); overflow: hidden; }
+  .eintraege li + li { border-top: 1px solid var(--rand); }
+  .eintrag {
+    display: flex; align-items: center; gap: 0.85rem; width: 100%;
+    padding: 0.75rem 0.85rem; min-height: 64px;
+    background: transparent; border: none; text-align: left; cursor: pointer; font-size: 1rem;
+  }
+  .eintrag:hover { background: var(--flaeche-2); }
+  .eintrag:active { background: var(--rand); }
+  .eintrag__datum { flex: 0 0 2.6rem; text-align: center; line-height: 1.1; }
+  .eintrag__datum .nr { display: block; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .eintrag__datum .wt { display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-leise); }
+  .eintrag__info { flex: 1 1 auto; min-width: 0; }
+  .eintrag__titel { display: block; font-weight: 600; line-height: 1.3; }
+  .eintrag__unter { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-leise); margin-top: 0.15rem; }
+  .eintrag__pfeil { flex: 0 0 auto; color: var(--text-leise); width: 18px; height: 18px; }
+  .badge {
+    font-size: 0.66rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .badge.entwurf { background: var(--gold-bg); color: var(--gold-text); }
+  .badge.geplant { background: var(--blau-bg); color: var(--blau-text); }
+  .leer-hinweis { text-align: center; color: var(--text-leise); padding: 2rem 1rem; }
 
-  /* --- Wiederherstellen-Hinweis (Auto-Speichern) --- */
+  .fab {
+    position: fixed; z-index: 25;
+    right: max(1rem, env(safe-area-inset-right)); bottom: calc(1rem + var(--unten));
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 56px; padding: 0 1.3rem 0 1.05rem; border-radius: 18px; border: none;
+    background: var(--primaer); color: var(--auf-primaer);
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(20, 30, 50, 0.3);
+  }
+  .fab svg { width: 22px; height: 22px; }
+
+  /* --- Editor --- */
   .wiederherstellen {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    background: var(--gold-bg);
-    border: 1px solid var(--rand-stark);
-    color: var(--gold-text);
-    border-radius: var(--radius-klein);
-    padding: 0.65rem 0.9rem;
-    font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+    background: var(--gold-bg); color: var(--gold-text); border: 1px solid var(--rand-stark);
+    border-radius: var(--radius-klein); padding: 0.65rem 0.8rem; font-size: 0.92rem; margin-bottom: 0.75rem;
   }
-  .wiederherstellen { margin: 0.9rem 0 0.2rem; }
-  .wiederherstellen .aktionen { display: flex; gap: 0.5rem; flex-shrink: 0; }
-  .autospeicher-status { font-size: 0.78rem; color: var(--text-leise); margin-top: 0.5rem; min-height: 1em; }
-  .aktionen-hinweis { font-size: 0.82rem; color: var(--text-leise); margin: 0.4rem 0 0; }
-  .aktionen-hinweis:empty { display: none; }
-  #melden-status:empty, #editor-status:empty { min-height: 0; margin-top: 0; }
+  .wiederherstellen .aktionen { display: flex; gap: 0.4rem; }
+
+  .datum-chip {
+    display: flex; align-items: center; gap: 0.75rem; width: 100%;
+    padding: 0.7rem 0.85rem; border-radius: var(--radius-klein);
+    border: 1px solid var(--rand-stark); background: var(--flaeche); text-align: left; cursor: pointer;
+  }
+  .datum-chip:hover { background: var(--flaeche-2); }
+  .datum-chip svg { flex: 0 0 auto; width: 22px; height: 22px; color: var(--primaer); }
+  .datum-chip__text { flex: 1 1 auto; min-width: 0; }
+  .datum-chip__haupt { display: block; font-weight: 600; }
+  .datum-chip__info { display: block; font-size: 0.8rem; color: var(--text-leise); }
+  .datum-chip__aendern { font-size: 0.85rem; color: var(--primaer); font-weight: 600; }
+  .warnung {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+    margin-top: 0.5rem; padding: 0.55rem 0.75rem; border-radius: var(--radius-klein);
+    background: var(--rot-bg); color: var(--rot); font-size: 0.88rem;
+  }
+
+  .mdeditor { border: 1px solid var(--rand-stark); border-radius: var(--radius-klein); background: var(--flaeche); }
+  .mdeditor:focus-within { border-color: var(--primaer-hell); box-shadow: var(--ring); }
+  .md-leiste {
+    position: sticky; top: calc(var(--kopf-h) + var(--oben)); z-index: 10;
+    display: flex; align-items: center; gap: 0.1rem;
+    padding: 0.25rem; overflow-x: auto; scrollbar-width: none;
+    background: var(--flaeche-2); border-bottom: 1px solid var(--rand);
+    border-radius: var(--radius-klein) var(--radius-klein) 0 0;
+  }
+  .md-leiste::-webkit-scrollbar { display: none; }
+  .md-leiste button {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 42px; height: 42px; padding: 0 0.45rem;
+    background: transparent; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; color: var(--text);
+  }
+  .md-leiste button:hover { background: var(--flaeche); }
+  .md-leiste button:active { background: var(--rand); }
+  .md-leiste button[aria-pressed="true"] { background: var(--primaer); color: var(--auf-primaer); }
+  .md-leiste .fett { font-weight: 800; }
+  .md-leiste .kursiv { font-style: italic; font-family: var(--schrift-titel); }
+  .md-leiste .ueberschrift { font-weight: 800; }
+  .md-leiste .zeichen { font-family: var(--schrift-titel); font-size: 1.15rem; }
+  .md-leiste svg { width: 20px; height: 20px; display: block; }
+  .md-trenner { flex: 0 0 1px; align-self: stretch; margin: 0.35rem 0.2rem; background: var(--rand-stark); }
+  #feld-inhalt {
+    border: none; border-radius: 0 0 var(--radius-klein) var(--radius-klein); box-shadow: none;
+    min-height: 45vh; resize: none; overflow: hidden;
+    padding: 0.9rem; line-height: 1.7; font-size: 1.05rem;
+  }
+  .wortzahl.ok { color: var(--gruen); }
+  .wortzahl.knapp { color: var(--gold-text); }
+
+  details.details { margin-top: 1.25rem; border: 1px solid var(--rand); border-radius: var(--radius-klein); background: var(--flaeche); }
+  details.details > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.85rem; min-height: 52px;
+  }
+  details.details > summary::-webkit-details-marker { display: none; }
+  details.details > summary .pfeil { width: 18px; height: 18px; transition: transform 0.15s; color: var(--text-leise); flex: 0 0 auto; }
+  details.details[open] > summary .pfeil { transform: rotate(90deg); }
+  details.details > summary .titel { flex: 1 1 auto; min-width: 0; }
+  details.details > summary .titel strong { display: block; font-weight: 600; }
+  details.details > summary .leise { display: block; font-size: 0.8rem; }
+  details.details .details__inhalt { padding: 0 0.85rem 1rem; border-top: 1px solid var(--rand); }
+
+  .aktionen-hinweis { font-size: 0.82rem; color: var(--text-leise); margin: 1.25rem 0 0; }
+
+  /* Feste Aktionsleiste unten (nur im Editor). Wird bei offener Tastatur
+     ausgeblendet, damit der Text den Platz bekommt. */
+  .unterleiste {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    display: flex; gap: 0.6rem;
+    padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + var(--unten)) max(1rem, env(safe-area-inset-left));
+    background: var(--flaeche); border-top: 1px solid var(--rand); box-shadow: var(--schatten-hoch);
+  }
+  .unterleiste .knopf.primaer { flex: 1 1 auto; }
+  .unterleiste .knopf.sekundaer { flex: 0 0 auto; }
+  @media (min-width: 800px) {
+    .unterleiste { left: 50%; right: auto; transform: translateX(-50%); width: 760px; border-radius: var(--radius) var(--radius) 0 0; border: 1px solid var(--rand); border-bottom: none; }
+  }
+  body.tastatur .unterleiste, body.tastatur .fab { display: none; }
+
+  /* Fokus-Schreibmodus: nur noch Symbolleiste und Text. */
+  body.fokus #editor-ansicht .appbar,
+  body.fokus #editor-ansicht .nicht-fokus,
+  body.fokus .unterleiste { display: none !important; }
+  body.fokus #editor-ansicht main.ansicht { padding-top: var(--oben); max-width: 720px; }
+  body.fokus .md-leiste { top: var(--oben); }
+  body.fokus .mdeditor { border: none; box-shadow: none; background: transparent; }
+  body.fokus #feld-inhalt { min-height: calc(100vh - 60px); background: transparent; font-family: var(--schrift-titel); font-size: 1.12rem; }
 
   /* --- Vorschau --- */
   .vorschau-info { font-size: 0.82rem; color: var(--text-leise); margin: 0 0 0.6rem; }
-  #vorschau-rahmen {
-    width: 100%;
-    height: 70vh;
-    min-height: 420px;
-    border: 1px solid var(--rand);
-    border-radius: var(--radius-klein);
-    background: #fff;
-  }
+  #vorschau-rahmen { display: block; width: 100%; min-height: 60vh; border: 1px solid var(--rand); border-radius: var(--radius-klein); background: var(--grund); }
 
-  /* --- Mini-Kalender in der Datumsauswahl --- */
-  .kalender {
-    margin-top: 0.6rem;
-    border: 1px solid var(--rand-stark);
-    border-radius: var(--radius);
-    padding: 0.7rem 0.75rem;
-    background: var(--flaeche-2);
+  /* --- Werkzeuge --- */
+  .werkzeug h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+  .werkzeug p.leise { margin: 0 0 0.75rem; }
+  .status { font-size: 0.9rem; margin: 0.6rem 0 0; white-space: pre-line; }
+  .status:empty { display: none; }
+  .status.fehler { color: var(--rot); }
+  .status.erfolg { color: var(--gruen); }
+
+  /* --- Blätter (Bottom Sheets) --- */
+  dialog.sheet {
+    padding: 0; border: none; color: var(--text); background: var(--flaeche);
+    width: 100%; max-width: 560px; max-height: 92vh;
+    margin: auto auto 0; border-radius: 18px 18px 0 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: var(--schatten-hoch);
   }
-  .kalender-hinweis { font-size: 0.78rem; color: var(--text-leise); margin: 0 0 0.55rem; }
-  .kalender-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
-  .kalender-kopf button {
-    background: var(--flaeche);
-    border: 1px solid var(--rand-stark);
-    border-radius: 8px;
-    width: 2.4rem;
-    height: 2.4rem;
-    cursor: pointer;
-    font-size: 1.2rem;
-    line-height: 1;
-    color: var(--primaer);
+  dialog.sheet::backdrop { background: rgba(10, 15, 25, 0.45); }
+  dialog.sheet[open] { animation: sheet-rein 0.2s ease-out; }
+  @keyframes sheet-rein { from { transform: translateY(30px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
+  @media (min-width: 640px) { dialog.sheet { margin: auto; border-radius: 18px; } }
+  .sheet__inhalt { padding: 0.5rem 1.1rem calc(1.1rem + var(--unten)); }
+  .sheet__griff { width: 40px; height: 4px; border-radius: 2px; background: var(--rand-stark); margin: 0.25rem auto 0.75rem; }
+  .sheet__kopf { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .sheet__kopf h2 { margin: 0; font-family: var(--schrift-titel); font-size: 1.15rem; }
+  .sheet__text { margin: 0 0 0.9rem; color: var(--text-leise); font-size: 0.95rem; }
+  .sheet__knoepfe { display: flex; gap: 0.6rem; margin-top: 1rem; }
+  .sheet__knoepfe .knopf { flex: 1 1 0; }
+
+  .menue-eintrag {
+    display: flex; flex-direction: column; align-items: flex-start; width: 100%;
+    padding: 0.8rem 0.6rem; min-height: 52px; border: none; border-radius: var(--radius-klein);
+    background: transparent; text-align: left; cursor: pointer; font-size: 1rem;
   }
-  .kalender-kopf button:hover { background: var(--rand); }
-  .kalender-monat { font-weight: 700; font-size: 0.98rem; font-family: var(--schrift-titel); }
+  .menue-eintrag:hover:not(:disabled) { background: var(--flaeche-2); }
+  .menue-eintrag:disabled { opacity: 0.5; cursor: default; }
+  .menue-eintrag__text { font-weight: 600; }
+  .menue-eintrag__hinweis { font-size: 0.82rem; color: var(--text-leise); margin-top: 0.1rem; }
+  .menue-eintrag.gefahr .menue-eintrag__text { color: var(--rot); }
+
+  /* Kalender im Datumsblatt */
+  .kalender-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+  .kalender-monat { font-weight: 600; font-family: var(--schrift-titel); }
+  .kalender-kopf .ikon-knopf { color: var(--primaer); }
   .kalender-gitter { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-  .kalender-wochentag { text-align: center; font-size: 0.68rem; color: var(--text-leise); padding: 0.2rem 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-  .kalender-tag { position: relative; }
+  .kalender-wochentag { text-align: center; font-size: 0.68rem; color: var(--text-leise); padding: 0.2rem 0; font-weight: 700; text-transform: uppercase; }
   .kalender-tag button {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border: 1px solid transparent;
-    background: transparent;
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 0.92rem;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
+    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 48px;
+    border: 1px solid transparent; background: transparent; border-radius: 10px;
+    cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; padding: 0;
   }
-  .kalender-tag button:hover { background: var(--flaeche); border-color: var(--rand-stark); }
+  .kalender-tag button:hover { background: var(--flaeche-2); }
   .kalender-tag.heute button { border-color: var(--akzent); font-weight: 700; }
-  .kalender-tag.gewaehlt button { background: var(--primaer); color: var(--auf-primaer); border-color: var(--primaer); }
+  .kalender-tag.gewaehlt button { background: var(--primaer); color: var(--auf-primaer); }
+  .kalender-tag.vorauswahl button { border: 2px dashed var(--primaer); }
   .kalender-punkte { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; gap: 2px; justify-content: center; }
   .kalender-punkt { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
   .kalender-punkt.veroeff { background: var(--gruen); }
   .kalender-punkt.entwurf { background: var(--akzent); }
-  .kalender-tag.gewaehlt .kalender-punkt { outline: 1px solid rgba(255,255,255,0.6); }
-  .kalender-legende { display: flex; gap: 1rem; margin-top: 0.6rem; font-size: 0.74rem; color: var(--text-leise); }
+  .kalender-legende { display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.76rem; color: var(--text-leise); }
   .kalender-legende span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .datum-direkt { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
+  .datum-direkt label { flex: 0 0 auto; font-size: 0.85rem; color: var(--text-leise); }
+  .auswahl-info { margin-top: 0.8rem; padding: 0.7rem 0.8rem; border-radius: var(--radius-klein); background: var(--gold-bg); color: var(--gold-text); font-size: 0.9rem; }
+  .auswahl-info .sheet__knoepfe { margin-top: 0.6rem; }
 
-  @media (max-width: 480px) {
-    main { padding: 1rem 0.85rem 5rem; }
-    .karte { padding: 1rem; }
-    .form-aktionen { margin: 1.25rem -1rem -1rem; padding: 0.75rem 1rem; }
-    .form-aktionen button { flex: 1 1 auto; }
-    .form-aktionen .luecke { display: none; }
+  #import-text { min-height: 9rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+  .md-hilfe code { background: var(--flaeche-2); border: 1px solid var(--rand); border-radius: 5px; padding: 0.05rem 0.35rem; font-size: 0.88em; }
+  .md-hilfe ul { padding-left: 1.1rem; margin: 0.4rem 0; }
+  .md-hilfe li { margin: 0.3rem 0; }
+
+  /* --- Kurzmeldungen (Toasts) --- */
+  .toasts {
+    position: fixed; left: 0; right: 0; z-index: 150; pointer-events: none;
+    bottom: calc(1rem + var(--unten));
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0 1rem;
   }
+  body.mit-leiste .toasts { bottom: calc(var(--leiste-h) + 0.75rem + var(--unten)); }
+  body.mit-fab .toasts { bottom: calc(5rem + var(--unten)); }
+  body.tastatur .toasts, body.fokus .toasts { bottom: calc(1rem + var(--unten)); }
+  .toast {
+    pointer-events: auto; max-width: 520px; width: 100%;
+    padding: 0.75rem 1rem; border-radius: 12px;
+    background: #1f2833; color: #f3f1ea; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s;
+  }
+  .toast.sichtbar { opacity: 1; transform: none; }
+  .toast.erfolg { border-left: 4px solid #6fce9c; }
+  .toast.fehler { border-left: 4px solid #f0908a; }
 </style>
 </head>
 <body>
 
-<!-- Lade-Hinweis: erscheint oben, während etwas geladen/gespeichert wird,
-     damit man nicht doppelt klickt. -->
-<div id="lade-anzeige" class="lade-anzeige versteckt" role="status" aria-live="polite">
-  <span class="lade-anzeige__punkt" aria-hidden="true"></span>
-  <span class="lade-anzeige__text">Lädt …</span>
-</div>
+<div id="lade-linie" class="lade-linie" hidden></div>
+<p id="lade-status" class="sr-only" role="status" aria-live="polite"></p>
+<div id="toasts" class="toasts" aria-live="polite"></div>
 
-<header class="kopf">
-  <h1>Gerüstet für den Tag — Verwaltung</h1>
-  <button id="abmelden-btn" class="versteckt" type="button">Abmelden</button>
-</header>
-
-<main>
-
-  <!-- LOGIN -->
-  <section id="login-ansicht" class="karte">
-    <h2>Anmelden</h2>
-    <p style="color:var(--text-leise); font-size:0.9rem;">Bitte gib das Admin-Passwort ein.</p>
-    <form id="login-formular">
-      <input type="password" id="passwort-feld" placeholder="Passwort" autocomplete="current-password" required />
-      <button type="submit">Anmelden</button>
-    </form>
-    <p id="login-status" class="status fehler"></p>
-  </section>
-
-  <!-- LISTE -->
-  <section id="listen-ansicht" class="versteckt">
+<!-- ============================ LOGIN ============================ -->
+<section id="login-ansicht" hidden>
+  <main class="ansicht">
     <div class="karte">
-      <div class="listen-kopf">
-        <h2>Andachten</h2>
-        <button class="primaer" id="neu-btn" type="button">+ Neue Andacht</button>
-      </div>
-      <p id="liste-status" class="status"></p>
-      <ul id="liste"></ul>
+      <img class="login-logo" src="/assets/logo-rund.png" alt="" />
+      <h2>Verwaltung</h2>
+      <p class="leise">Gerüstet für den Tag</p>
+      <form id="login-formular">
+        <div class="feld">
+          <label for="passwort-feld">Passwort</label>
+          <input type="password" id="passwort-feld" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="knopf primaer breit" style="margin-top:1rem">Anmelden</button>
+      </form>
+      <p id="login-status" class="status fehler"></p>
+    </div>
+  </main>
+</section>
 
-      <!-- Telegram-Diagnose: sendet eine Testnachricht in den Kanal und zeigt
-           bei einem Fehler den genauen Grund an (nicht eingerichtet, Bot-Token
-           ungültig, Bot kein Kanal-Admin …). Macht den sonst stillen Fehlschlag
-           des automatischen Versands sichtbar. -->
-      <div class="telegram-test">
-        <button class="sekundaer" id="telegram-test-btn" type="button">Telegram testen</button>
-        <p id="telegram-test-status" class="status"></p>
-      </div>
+<!-- ============================ LISTE ============================ -->
+<section id="listen-ansicht" hidden>
+  <header class="appbar">
+    <div class="appbar__titel">
+      <h1>Andachten</h1>
+      <span class="appbar__unter">Gerüstet für den Tag · Verwaltung</span>
+    </div>
+    <button type="button" class="ikon-knopf" id="listen-menue-btn" aria-label="Menü">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </header>
+  <main class="ansicht">
+    <div class="suche">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input type="search" id="suche" placeholder="Titel, Bibelstelle oder Datum …" aria-label="Andachten durchsuchen" autocomplete="off" />
+    </div>
+    <div class="chips" id="filter-chips" role="group" aria-label="Filter">
+      <button type="button" class="chip" data-filter="alle" aria-pressed="true">Alle <span class="zahl"></span></button>
+      <button type="button" class="chip" data-filter="entwurf" aria-pressed="false">Entwürfe <span class="zahl"></span></button>
+      <button type="button" class="chip" data-filter="geplant" aria-pressed="false">Geplant <span class="zahl"></span></button>
+      <button type="button" class="chip" data-filter="online" aria-pressed="false">Online <span class="zahl"></span></button>
+    </div>
 
-      <!-- Newsletter-Diagnose: prüft die Brevo-Einrichtung (Schlüssel, Absender)
-           und schickt eine Testmail an die eigene Absender-Adresse. -->
-      <div class="telegram-test">
-        <button class="sekundaer" id="newsletter-test-btn" type="button">Newsletter (E-Mail) testen</button>
-        <p id="newsletter-test-status" class="status"></p>
-      </div>
+    <div id="tage-bereich">
+      <h2 class="abschnitt-titel"><span>Die nächsten 14 Tage</span><span class="leise" id="tage-info"></span></h2>
+      <div class="tage" id="tage"></div>
+    </div>
 
-      <!-- Echte Vorschau: schickt die fertig formatierte Newsletter-Mail der
-           heutigen (fälligen) Andacht NUR an EINE eingegebene Adresse. Löst
-           KEINEN Versand an die Abonnenten aus und ändert den Merker nicht.
-           (Eigene Absender-Adresse als Empfänger vermeiden – manche Postfächer,
-           z. B. STRATO, lehnen Mail an sich selbst ab. Am besten eine externe
-           Adresse, z. B. Gmail.) -->
-      <div class="telegram-test">
-        <label for="newsletter-vorschau-an">Test-Mail mit heutiger Andacht an</label>
-        <input type="email" id="newsletter-vorschau-an" autocomplete="email" autocapitalize="off" placeholder="z. B. deine Gmail-Adresse" />
-        <button class="sekundaer" id="newsletter-vorschau-btn" type="button">Test-Mail senden</button>
-        <p id="newsletter-vorschau-status" class="status"></p>
+    <p id="liste-status" class="status"></p>
+    <div id="liste"></div>
+  </main>
+  <button type="button" class="fab" id="neu-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Neue Andacht
+  </button>
+</section>
+
+<!-- ============================ EDITOR ============================ -->
+<section id="editor-ansicht" hidden>
+  <header class="appbar">
+    <button type="button" class="ikon-knopf" id="zurueck-btn" aria-label="Zurück zur Liste">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
+    </button>
+    <div class="appbar__titel">
+      <h1 id="editor-titel">Neue Andacht</h1>
+      <span class="appbar__unter" id="autospeicher-status"></span>
+    </div>
+    <button type="button" class="ikon-knopf" id="vorschau-btn" aria-pressed="false" aria-label="Vorschau">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <button type="button" class="ikon-knopf" id="editor-menue-btn" aria-label="Weitere Aktionen">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+  </header>
+
+  <main class="ansicht">
+    <!-- Hinweis auf einen automatisch gesicherten (noch nicht gespeicherten) Stand -->
+    <div id="wiederherstellen-hinweis" class="wiederherstellen nicht-fokus" hidden>
+      <span id="wiederherstellen-text">Es gibt einen automatisch gesicherten Stand.</span>
+      <div class="aktionen">
+        <button type="button" class="knopf sekundaer klein" id="verwerfen-btn">Verwerfen</button>
+        <button type="button" class="knopf primaer klein" id="wiederherstellen-btn">Weiterschreiben</button>
       </div>
     </div>
-  </section>
 
-  <!-- EDITOR -->
-  <section id="editor-ansicht" class="versteckt">
-    <div class="karte">
-      <div class="editor-kopf">
-        <h2 id="editor-titel">Neue Andacht</h2>
-        <div class="umschalter" role="tablist">
-          <button type="button" id="tab-bearbeiten" class="aktiv">Bearbeiten</button>
-          <button type="button" id="tab-vorschau">Vorschau</button>
+    <form id="editor-formular" autocomplete="off">
+      <div class="nicht-fokus">
+        <button type="button" class="datum-chip" id="datum-chip" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6.5"/><line x1="16" y1="2.5" x2="16" y2="6.5"/></svg>
+          <span class="datum-chip__text">
+            <span class="datum-chip__haupt" id="datum-text"></span>
+            <span class="datum-chip__info" id="datum-info"></span>
+          </span>
+          <span class="datum-chip__aendern">Ändern</span>
+        </button>
+        <div id="datum-warnung" class="warnung" hidden></div>
+
+        <div class="feld">
+          <label for="feld-titel">Titel</label>
+          <input type="text" id="feld-titel" spellcheck="true" autocapitalize="sentences" autocomplete="off" enterkeyhint="next" placeholder="Kurz und prägnant" />
+        </div>
+
+        <div class="feld">
+          <label for="feld-losung">Bibelvers (wörtlich)</label>
+          <textarea id="feld-losung" class="auto-wachsen" rows="1" spellcheck="true" autocapitalize="sentences" placeholder="„…“"></textarea>
+        </div>
+
+        <div class="feld">
+          <label for="feld-stelle">Bibelstelle</label>
+          <input type="text" id="feld-stelle" autocapitalize="words" autocomplete="off" enterkeyhint="next" placeholder="z. B. Johannes 3,16" />
         </div>
       </div>
 
-      <!-- Hinweis auf einen automatisch gesicherten (noch nicht gespeicherten) Stand -->
-      <div id="wiederherstellen-hinweis" class="wiederherstellen versteckt">
-        <span id="wiederherstellen-text">Es gibt einen automatisch gesicherten Stand.</span>
-        <div class="aktionen">
-          <button type="button" class="sekundaer" id="wiederherstellen-btn">Weiterschreiben</button>
-          <button type="button" class="gefahr" id="verwerfen-btn">Verwerfen</button>
-        </div>
-      </div>
-
-      <!-- Formular -->
-      <form id="editor-formular">
-        <label for="feld-datum">Datum <span class="hinweis">(ein zukünftiges Datum = erscheint erst an diesem Tag, morgens um 6 Uhr)</span></label>
-        <input type="date" id="feld-datum" required />
-
-        <!-- Mini-Kalender: belegte Tage sind markiert; ein Klick öffnet die
-             vorhandene Andacht bzw. beginnt für einen leeren Tag eine neue. -->
-        <div class="kalender" id="kalender">
-          <p class="kalender-hinweis">Tag mit Punkt öffnet die vorhandene Andacht · leerer Tag beginnt eine neue.</p>
-          <div class="kalender-kopf">
-            <button type="button" id="kal-zurueck" aria-label="Vorheriger Monat">‹</button>
-            <span class="kalender-monat" id="kal-monat"></span>
-            <button type="button" id="kal-vor" aria-label="Nächster Monat">›</button>
-          </div>
-          <div class="kalender-gitter" id="kal-gitter"></div>
-          <div class="kalender-legende">
-            <span><span class="kalender-punkt veroeff"></span> veröffentlicht</span>
-            <span><span class="kalender-punkt entwurf"></span> Entwurf</span>
-          </div>
-        </div>
-
-        <label for="feld-titel">Titel</label>
-        <input type="text" id="feld-titel" spellcheck="true" autocapitalize="sentences" autocomplete="off" required />
-
-        <label for="feld-losung">Losung / Bibelvers <span class="hinweis">(wörtliches Zitat)</span></label>
-        <textarea id="feld-losung" class="auto-wachsen" rows="1" spellcheck="true" autocapitalize="sentences" placeholder="„…“"></textarea>
-
-        <label for="feld-stelle">Bibelstelle</label>
-        <input type="text" id="feld-stelle" autocapitalize="words" autocomplete="off" placeholder="z. B. Johannes 3,16" />
-
-        <label for="feld-beschreibung">Kurzbeschreibung <span class="hinweis">(für Google & geteilte Links)</span></label>
-        <textarea id="feld-beschreibung" class="auto-wachsen" rows="2" spellcheck="true" autocapitalize="sentences"></textarea>
-
-        <label for="feld-schlagwoerter">Schlagwörter <span class="hinweis">(durch Komma getrennt, optional)</span></label>
-        <input type="text" id="feld-schlagwoerter" autocapitalize="words" autocomplete="off" placeholder="z. B. Glaube, Vertrauen" />
-
-        <label for="feld-inhalt">Andachtstext</label>
-        <div class="mdeditor" id="mdeditor">
-          <div class="mdeditor__leiste" id="md-leiste" role="toolbar" aria-label="Formatierung">
-            <button type="button" class="fett" data-md="fett" title="Fett" aria-label="Fett">B</button>
-            <button type="button" class="kursiv" data-md="kursiv" title="Kursiv" aria-label="Kursiv">I</button>
-            <button type="button" class="ueberschrift" data-md="ueberschrift" title="Überschrift" aria-label="Überschrift">H</button>
-            <span class="mdeditor__trenner"></span>
-            <button type="button" data-md="zitat" title="Zitat" aria-label="Zitat">
+      <div class="feld">
+        <span class="feld-label nicht-fokus" id="inhalt-label">Andachtstext</span>
+        <div class="mdeditor">
+          <div class="md-leiste" id="md-leiste" role="toolbar" aria-label="Formatierung">
+            <button type="button" class="fett" data-md="fett" aria-label="Fett">B</button>
+            <button type="button" class="kursiv" data-md="kursiv" aria-label="Kursiv">I</button>
+            <button type="button" class="ueberschrift" data-md="ueberschrift" aria-label="Zwischenüberschrift">H</button>
+            <button type="button" class="zeichen" data-md="anfuehrung" aria-label="Deutsche Anführungszeichen">„“</button>
+            <span class="md-trenner"></span>
+            <button type="button" data-md="zitat" aria-label="Zitat">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 6C5.4 6 4 7.4 4 9.2c0 1.7 1.3 3 3 3 .2 0 .4 0 .6-.1-.3 1.4-1.4 2.5-2.9 2.9-.4.1-.6.5-.5.9.1.4.5.6.9.5C7.6 15.6 9.4 13 9.4 9.8V9.2C9.4 7.4 8 6 7.2 6zm9 0c-1.8 0-3.2 1.4-3.2 3.2 0 1.7 1.3 3 3 3 .2 0 .4 0 .6-.1-.3 1.4-1.4 2.5-2.9 2.9-.4.1-.6.5-.5.9.1.4.5.6.9.5 2.5-.7 4.3-3.3 4.3-6.5V9.2C18.4 7.4 17 6 16.2 6z"/></svg>
             </button>
-            <button type="button" data-md="liste" title="Aufzählung" aria-label="Aufzählung">
+            <button type="button" data-md="liste" aria-label="Aufzählung">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/></svg>
             </button>
-            <button type="button" data-md="nummeriert" title="Nummerierte Liste" aria-label="Nummerierte Liste">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><text x="2.5" y="8" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">1</text><text x="2.5" y="14.5" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">2</text><text x="2.5" y="21" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">3</text></svg>
+            <button type="button" data-md="nummeriert" aria-label="Nummerierte Liste">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><text x="2.5" y="8" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">1</text><text x="2.5" y="14.5" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">2</text><text x="2.5" y="21" font-size="7" font-family="sans-serif" fill="currentColor" stroke="none">3</text></svg>
             </button>
-            <span class="mdeditor__trenner"></span>
-            <button type="button" data-md="link" title="Link einfügen" aria-label="Link einfügen">
+            <button type="button" data-md="link" aria-label="Link einfügen">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>
             </button>
-            <span class="mdeditor__spacer"></span>
-            <button type="button" id="md-hilfe-btn" title="Formatierungshilfe" aria-label="Formatierungshilfe">?</button>
+            <span class="md-trenner"></span>
+            <button type="button" data-md="fokus" id="fokus-btn" aria-pressed="false" aria-label="Fokus-Schreibmodus">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 9 4 4 9 4"/><polyline points="20 9 20 4 15 4"/><polyline points="4 15 4 20 9 20"/><polyline points="20 15 20 20 15 20"/></svg>
+            </button>
+            <button type="button" data-md="hilfe" aria-label="Formatierungshilfe">?</button>
           </div>
-          <textarea id="feld-inhalt" spellcheck="true" autocapitalize="sentences" placeholder="Text der Andacht … (Formatierung über die Symbolleiste)"></textarea>
-          <div class="md-hilfe versteckt" id="md-hilfe">
-            <strong>Formatierung mit Markdown:</strong>
-            <ul>
-              <li><code>**fett**</code> · <code>*kursiv*</code></li>
-              <li><code>## Überschrift</code></li>
-              <li><code>&gt; Zitat</code></li>
-              <li><code>- Aufzählung</code> · <code>1. Nummerierte Liste</code></li>
-              <li><code>[Text](https://…)</code> für einen Link</li>
-              <li>Eine Leerzeile beginnt einen neuen Absatz.</li>
-            </ul>
-            <p style="margin:0.5rem 0 0;">Rechtschreib- und Grammatikprüfung sowie Autokorrektur übernimmt dein Gerät bzw. Browser (in Deutsch).</p>
-          </div>
+          <textarea id="feld-inhalt" aria-labelledby="inhalt-label" spellcheck="true" autocapitalize="sentences" placeholder="Text der Andacht …"></textarea>
         </div>
-
-        <p id="autospeicher-status" class="autospeicher-status"></p>
-        <p id="aktionen-hinweis" class="aktionen-hinweis"></p>
-        <p id="editor-status" class="status"></p>
-        <p id="melden-status" class="status"></p>
-
-        <div class="form-aktionen">
-          <button type="button" class="primaer" id="veroeffentlichen-btn">Veröffentlichen</button>
-          <button type="button" class="sekundaer" id="entwurf-btn">Als Entwurf speichern</button>
-          <button type="button" class="sekundaer versteckt" id="melden-btn">Per Telegram benachrichtigen</button>
-          <span class="luecke"></span>
-          <button type="button" class="sekundaer" id="abbrechen-btn">Abbrechen</button>
-          <button type="button" class="gefahr versteckt" id="loeschen-btn">Löschen</button>
+        <div class="feld-fuss">
+          <span id="wortzahl" class="wortzahl"></span>
+          <span id="lesezeit"></span>
         </div>
-      </form>
-
-      <!-- Vorschau -->
-      <div id="vorschau-bereich" class="versteckt">
-        <p class="vorschau-info">So sieht die Andacht später auf der Seite aus (annähernd – der endgültige Zeilenumbruch kann minimal abweichen).</p>
-        <iframe id="vorschau-rahmen" title="Vorschau der Andacht"></iframe>
       </div>
-    </div>
-  </section>
 
-</main>
+      <details class="details nicht-fokus" id="details">
+        <summary>
+          <svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
+          <span class="titel"><strong>Weitere Angaben</strong><span class="leise">Kurzbeschreibung, Schlagwörter, Frage für heute</span></span>
+          <span class="leise" id="details-info"></span>
+        </summary>
+        <div class="details__inhalt">
+          <div class="feld">
+            <label for="feld-beschreibung">Kurzbeschreibung</label>
+            <textarea id="feld-beschreibung" class="auto-wachsen" rows="2" spellcheck="true" autocapitalize="sentences" placeholder="1–2 Sätze für Google & geteilte Links"></textarea>
+            <div class="feld-fuss"><span>Für Suchmaschinen & Vorschau beim Teilen</span><span id="beschreibung-zahl"></span></div>
+          </div>
+          <div class="feld">
+            <label for="feld-schlagwoerter">Schlagwörter</label>
+            <input type="text" id="feld-schlagwoerter" autocapitalize="words" autocomplete="off" placeholder="z. B. Glaube, Vertrauen" />
+            <div class="feld-fuss"><span>Durch Komma getrennt</span></div>
+          </div>
+          <div class="feld">
+            <label for="feld-frage">Frage für heute</label>
+            <textarea id="feld-frage" class="auto-wachsen" rows="1" spellcheck="true" autocapitalize="sentences" placeholder="Optional – erscheint als eigener Kasten unter dem Text"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <p id="aktionen-hinweis" class="aktionen-hinweis nicht-fokus"></p>
+    </form>
+
+    <div id="vorschau-bereich" hidden>
+      <p class="vorschau-info">So sieht die Andacht später auf der Seite aus (annähernd).</p>
+      <iframe id="vorschau-rahmen" title="Vorschau der Andacht"></iframe>
+    </div>
+  </main>
+
+  <div class="unterleiste" id="unterleiste">
+    <button type="button" class="knopf sekundaer" id="entwurf-btn">Entwurf</button>
+    <button type="button" class="knopf primaer" id="veroeffentlichen-btn">Veröffentlichen</button>
+  </div>
+</section>
+
+<!-- ============================ WERKZEUGE ============================ -->
+<section id="werkzeug-ansicht" hidden>
+  <header class="appbar">
+    <button type="button" class="ikon-knopf" id="werkzeug-zurueck-btn" aria-label="Zurück">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
+    </button>
+    <div class="appbar__titel"><h1>Werkzeuge & Tests</h1></div>
+  </header>
+  <main class="ansicht">
+    <!-- Telegram-Diagnose: Testnachricht in den Kanal, bei Fehler mit Grund. -->
+    <div class="karte werkzeug">
+      <h3>Telegram</h3>
+      <p class="leise">Schickt eine Testnachricht in den Kanal und zeigt bei Problemen den genauen Grund.</p>
+      <button class="knopf sekundaer" id="telegram-test-btn" type="button">Telegram testen</button>
+      <p id="telegram-test-status" class="status"></p>
+    </div>
+
+    <!-- Newsletter-Diagnose: prüft Brevo (Schlüssel, Absender), Testmail an die Absender-Adresse. -->
+    <div class="karte werkzeug">
+      <h3>Newsletter (E-Mail)</h3>
+      <p class="leise">Prüft die Brevo-Einrichtung und schickt eine Testmail an die eigene Absender-Adresse.</p>
+      <button class="knopf sekundaer" id="newsletter-test-btn" type="button">Newsletter testen</button>
+      <p id="newsletter-test-status" class="status"></p>
+    </div>
+
+    <!-- Echte Vorschau: fertige Newsletter-Mail der heutigen Andacht NUR an EINE
+         Adresse. Kein Versand an Abonnenten, Merker bleibt unverändert. (Eigene
+         Absender-Adresse vermeiden – manche Postfächer lehnen Mail an sich selbst ab.) -->
+    <div class="karte werkzeug">
+      <h3>Test-Mail mit heutiger Andacht</h3>
+      <p class="leise">Nur an diese eine Adresse – kein Versand an die Abonnenten. Am besten eine externe Adresse (z. B. Gmail).</p>
+      <input type="email" id="newsletter-vorschau-an" autocomplete="email" autocapitalize="off" placeholder="Empfänger-Adresse" aria-label="Empfänger-Adresse" />
+      <button class="knopf sekundaer" id="newsletter-vorschau-btn" type="button" style="margin-top:0.6rem">Test-Mail senden</button>
+      <p id="newsletter-vorschau-status" class="status"></p>
+    </div>
+
+    <div class="karte werkzeug">
+      <h3>Als App nutzen</h3>
+      <p class="leise" style="margin:0">Im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen – dann öffnet sich die Verwaltung wie eine eigene App, ohne Adresszeile.</p>
+    </div>
+
+    <button class="knopf sekundaer breit" id="abmelden-btn" type="button">Abmelden</button>
+  </main>
+</section>
+
+<!-- ============================ BLÄTTER ============================ -->
+
+<!-- Aktionsmenü (wird je nach Zusammenhang befüllt) -->
+<dialog class="sheet" id="sheet-menue" aria-labelledby="menue-titel">
+  <div class="sheet__inhalt">
+    <div class="sheet__griff"></div>
+    <h2 class="sr-only" id="menue-titel">Aktionen</h2>
+    <div id="menue-liste"></div>
+  </div>
+</dialog>
+
+<!-- Rückfrage / Eingabe (ersetzt confirm() und prompt()) -->
+<dialog class="sheet" id="sheet-dialog" aria-labelledby="dlg-titel">
+  <div class="sheet__inhalt">
+    <div class="sheet__griff"></div>
+    <div class="sheet__kopf"><h2 id="dlg-titel"></h2></div>
+    <p class="sheet__text" id="dlg-text"></p>
+    <input type="text" id="dlg-eingabe" hidden />
+    <div class="sheet__knoepfe">
+      <button type="button" class="knopf sekundaer" id="dlg-abbrechen">Abbrechen</button>
+      <button type="button" class="knopf primaer" id="dlg-ok">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Datum wählen -->
+<dialog class="sheet" id="sheet-datum" aria-labelledby="datum-titel">
+  <div class="sheet__inhalt">
+    <div class="sheet__griff"></div>
+    <div class="sheet__kopf">
+      <h2 id="datum-titel">Erscheinungstag</h2>
+      <button type="button" class="ikon-knopf" data-schliessen aria-label="Schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="kalender-kopf">
+      <button type="button" class="ikon-knopf" id="kal-zurueck" aria-label="Vorheriger Monat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg>
+      </button>
+      <span class="kalender-monat" id="kal-monat"></span>
+      <button type="button" class="ikon-knopf" id="kal-vor" aria-label="Nächster Monat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
+      </button>
+    </div>
+    <div class="kalender-gitter" id="kal-gitter"></div>
+    <div class="kalender-legende">
+      <span><span class="kalender-punkt veroeff"></span> veröffentlicht</span>
+      <span><span class="kalender-punkt entwurf"></span> Entwurf</span>
+    </div>
+    <div id="auswahl-info" class="auswahl-info" hidden></div>
+    <div class="datum-direkt">
+      <label for="feld-datum">oder direkt:</label>
+      <input type="date" id="feld-datum" required />
+    </div>
+    <p class="leise" style="margin:0.75rem 0 0; font-size:0.82rem">Ein zukünftiges Datum heißt: Die Andacht erscheint automatisch an diesem Tag, morgens um 6 Uhr.</p>
+  </div>
+</dialog>
+
+<!-- Entwurf einfügen (Markdown mit Frontmatter, z. B. von Claude) -->
+<dialog class="sheet" id="sheet-import" aria-labelledby="import-titel">
+  <div class="sheet__inhalt">
+    <div class="sheet__griff"></div>
+    <div class="sheet__kopf">
+      <h2 id="import-titel">Entwurf einfügen</h2>
+      <button type="button" class="ikon-knopf" data-schliessen aria-label="Schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="sheet__text">Den kompletten Entwurf mit Kopfteil (<code>---</code> titel, losung, stelle … <code>---</code>) einfügen – alle Felder werden automatisch ausgefüllt. Ohne Kopfteil landet alles im Andachtstext.</p>
+    <button type="button" class="knopf sekundaer breit" id="import-zwischenablage">Aus Zwischenablage einfügen</button>
+    <textarea id="import-text" style="margin-top:0.6rem" placeholder="… oder hier hineinkopieren" spellcheck="false" autocapitalize="off"></textarea>
+    <div class="sheet__knoepfe">
+      <button type="button" class="knopf primaer" id="import-uebernehmen">Übernehmen</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Formatierungshilfe -->
+<dialog class="sheet" id="sheet-hilfe" aria-labelledby="hilfe-titel">
+  <div class="sheet__inhalt md-hilfe">
+    <div class="sheet__griff"></div>
+    <div class="sheet__kopf">
+      <h2 id="hilfe-titel">Formatierung</h2>
+      <button type="button" class="ikon-knopf" data-schliessen aria-label="Schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <ul>
+      <li><code>**fett**</code> · <code>*kursiv*</code></li>
+      <li><code>## Zwischenüberschrift</code></li>
+      <li><code>&gt; Zitat</code></li>
+      <li><code>- Aufzählung</code> · <code>1. Nummerierte Liste</code></li>
+      <li><code>[Text](https://…)</code> für einen Link</li>
+      <li>Eine Leerzeile beginnt einen neuen Absatz.</li>
+    </ul>
+    <p class="leise">Die Knöpfe der Symbolleiste setzen diese Zeichen für dich. Rechtschreibprüfung und Autokorrektur übernimmt dein Gerät. Mit dem Rahmen-Symbol schaltest du den Fokus-Modus ein (nur Text, ohne Ablenkung).</p>
+  </div>
+</dialog>
 
 <!-- Nur „marked“ für die Vorschau (Markdown → HTML). Der Editor selbst ist ein
-     einfaches Textfeld, damit die Tastatur/Rechtschreibprüfung des Geräts greift. -->
+     einfaches Textfeld, damit Tastatur/Rechtschreibprüfung des Geräts greifen. -->
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script>
 (function () {
   "use strict";
 
-  var loginAnsicht = document.getElementById("login-ansicht");
-  var listenAnsicht = document.getElementById("listen-ansicht");
-  var editorAnsicht = document.getElementById("editor-ansicht");
-  var abmeldenBtn = document.getElementById("abmelden-btn");
+  function $(id) { return document.getElementById(id); }
 
-  var formular = document.getElementById("editor-formular");
-  var vorschauBereich = document.getElementById("vorschau-bereich");
-  var tabBearbeiten = document.getElementById("tab-bearbeiten");
-  var tabVorschau = document.getElementById("tab-vorschau");
-  var autospeicherStatus = document.getElementById("autospeicher-status");
-  var wiederherstellenHinweis = document.getElementById("wiederherstellen-hinweis");
+  var loginAnsicht = $("login-ansicht");
+  var listenAnsicht = $("listen-ansicht");
+  var editorAnsicht = $("editor-ansicht");
+  var werkzeugAnsicht = $("werkzeug-ansicht");
+  var ansichten = [loginAnsicht, listenAnsicht, editorAnsicht, werkzeugAnsicht];
 
-  var feldDatum = document.getElementById("feld-datum");
-  var feldTitel = document.getElementById("feld-titel");
-  var feldLosung = document.getElementById("feld-losung");
-  var feldStelle = document.getElementById("feld-stelle");
-  var feldBeschreibung = document.getElementById("feld-beschreibung");
-  var feldSchlagwoerter = document.getElementById("feld-schlagwoerter");
-  var feldInhalt = document.getElementById("feld-inhalt");
+  var formular = $("editor-formular");
+  var vorschauBereich = $("vorschau-bereich");
+  var vorschauBtn = $("vorschau-btn");
+  var autospeicherStatus = $("autospeicher-status");
+  var wiederherstellenHinweis = $("wiederherstellen-hinweis");
 
-  var veroeffentlichenBtn = document.getElementById("veroeffentlichen-btn");
-  var entwurfBtn = document.getElementById("entwurf-btn");
-  var meldenBtn = document.getElementById("melden-btn");
-  var aktionenHinweis = document.getElementById("aktionen-hinweis");
-  var meldenStatus = document.getElementById("melden-status");
+  var feldDatum = $("feld-datum");
+  var feldTitel = $("feld-titel");
+  var feldLosung = $("feld-losung");
+  var feldStelle = $("feld-stelle");
+  var feldBeschreibung = $("feld-beschreibung");
+  var feldSchlagwoerter = $("feld-schlagwoerter");
+  var feldFrage = $("feld-frage");
+  var feldInhalt = $("feld-inhalt");
 
-  var kalMonatLabel = document.getElementById("kal-monat");
-  var kalGitter = document.getElementById("kal-gitter");
+  var veroeffentlichenBtn = $("veroeffentlichen-btn");
+  var entwurfBtn = $("entwurf-btn");
+  var aktionenHinweis = $("aktionen-hinweis");
 
-  var aktuellerEintrag = null; // { datei, sha } beim Bearbeiten, sonst null
+  var kalMonatLabel = $("kal-monat");
+  var kalGitter = $("kal-gitter");
+
+  var aktuellerEintrag = null; // { datei, sha, entwurf, datum } beim Bearbeiten, sonst null
   var fuelleGerade = false;    // unterdrückt Auto-Speichern beim programmatischen Befüllen
   var serverZustand = null;    // Vergleichsstand der zuletzt geladenen Andacht
   var speicherTimer = null;
-  var alleAndachten = [];      // zuletzt geladene Liste (für Kalender & Doppel-Warnung)
-  var kalenderMonat = null;    // im Kalender angezeigter Monat (erster Tag, lokales Date)
+  var alleAndachten = [];      // zuletzt geladene Liste (Kalender, Doppel-Warnung)
+  var kalenderMonat = null;    // im Kalender angezeigter Monat (erster Tag)
+  var vorauswahl = null;       // im Kalender angetippter, belegter Tag (noch nicht übernommen)
   var ladeGerade = false;      // verhindert doppeltes Öffnen während des Ladens
-  var speichertGerade = false; // verhindert doppeltes Speichern/Veröffentlichen
+  var speichertGerade = false; // verhindert doppeltes Speichern
+  var ohneNachfrage = false;   // Editor verlassen ohne „Änderungen verwerfen?“
+  var listenScroll = 0;        // Scrollposition der Liste beim Öffnen des Editors
+  var filter = "alle";
+  var suchbegriff = "";
 
-  // Lade-Hinweis oben ein-/ausblenden. Ein Tiefenzähler erlaubt verschachtelte
-  // Vorgänge (z. B. Öffnen -> Liste laden), ohne zu früh auszublenden.
-  var ladeAnzeigeEl = document.getElementById("lade-anzeige");
+  // ===================================================================
+  // Hilfsfunktionen
+  // ===================================================================
+
   var ladeTiefe = 0;
   function ladeAnzeige(an) {
     ladeTiefe = Math.max(0, ladeTiefe + (an ? 1 : -1));
-    if (ladeAnzeigeEl) ladeAnzeigeEl.classList.toggle("versteckt", ladeTiefe === 0);
+    $("lade-linie").hidden = ladeTiefe === 0;
+    $("lade-status").textContent = ladeTiefe ? "Lädt …" : "";
   }
 
   function zeigeNur(el) {
-    [loginAnsicht, listenAnsicht, editorAnsicht].forEach(function (e) {
-      if (e === el) e.classList.remove("versteckt");
-      else e.classList.add("versteckt");
-    });
-    // Wird der Editor gerade erst sichtbar, waren die auto-wachsenden Felder
-    // (Losung, Kurzbeschreibung, Andachtstext) beim Befüllen noch ausgeblendet
-    // (scrollHeight ist dann 0) – Höhen jetzt, da sichtbar, neu berechnen.
+    ansichten.forEach(function (e) { e.hidden = e !== el; });
+    document.body.classList.toggle("mit-leiste", el === editorAnsicht);
+    document.body.classList.toggle("mit-fab", el === listenAnsicht);
+    if (el !== editorAnsicht) setzeFokus(false);
+    // Auto-wachsende Felder waren beim Befüllen evtl. unsichtbar (scrollHeight 0).
     if (el === editorAnsicht) aktualisiereAutoHoehen();
   }
+  function sichtbar(el) { return !el.hidden; }
 
   function heute() {
     var d = new Date();
-    var m = String(d.getMonth() + 1).padStart(2, "0");
-    var t = String(d.getDate()).padStart(2, "0");
-    return d.getFullYear() + "-" + m + "-" + t;
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
+  function isoPlusTage(iso, n) {
+    var t = iso.split("-");
+    var d = new Date(Number(t[0]), Number(t[1]) - 1, Number(t[2]) + n);
+    return isoAusTeilen(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function isoAusTeilen(jahr, monat0, tag) {
+    return jahr + "-" + String(monat0 + 1).padStart(2, "0") + "-" + String(tag).padStart(2, "0");
+  }
+  function alsDate(iso) { return new Date(iso + "T00:00:00"); }
+  function fmt(iso, optionen) {
+    if (!iso) return "";
+    var d = alsDate(iso);
+    if (isNaN(d.getTime())) return iso;
+    try { return new Intl.DateTimeFormat("de-DE", optionen).format(d); } catch (e) { return iso; }
+  }
+  function formatiereDatum(iso) { return fmt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+  function wochentagKurz(iso) { return fmt(iso, { weekday: "short" }).replace(".", ""); }
 
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -741,79 +914,186 @@
     var daten = null;
     try { daten = await res.json(); } catch (e) { /* leere Antwort */ }
     if (!res.ok) {
-      var meldung = (daten && daten.error) || ("Fehler " + res.status);
-      var fehler = new Error(meldung);
+      var fehler = new Error((daten && daten.error) || ("Fehler " + res.status));
       fehler.status = res.status;
       throw fehler;
     }
     return daten;
   }
 
-  // Abgelaufene Anmeldung (z. B. alter Tab): Der Editor bleibt mit allem
-  // Geschriebenen offen; hier kann man sich neu anmelden und danach direkt
-  // erneut speichern, ohne dass etwas verloren geht.
-  function zeigeNeuAnmeldung(status, erneut) {
-    status.className = "status fehler";
-    status.textContent = "Die Anmeldung ist abgelaufen. Dein Text bleibt hier erhalten – bitte neu anmelden: ";
-    var feld = document.createElement("input");
-    feld.type = "password";
-    feld.placeholder = "Passwort";
-    feld.autocomplete = "current-password";
-    var knopf = document.createElement("button");
-    knopf.type = "button";
-    knopf.textContent = "Anmelden & erneut speichern";
-    var los = async function () {
-      knopf.disabled = true;
-      try {
-        await api("/api/login", { method: "POST", body: JSON.stringify({ passwort: feld.value }) });
-        abmeldenBtn.classList.remove("versteckt");
-        status.textContent = "";
-        erneut();
-      } catch (e) {
-        knopf.disabled = false;
-        status.textContent = "";
-        status.appendChild(document.createTextNode(e.message + " "));
-        status.appendChild(feld);
-        status.appendChild(knopf);
-      }
-    };
-    knopf.addEventListener("click", los);
-    feld.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); los(); } });
-    status.appendChild(feld);
-    status.appendChild(knopf);
-    feld.focus();
+  // Status einer Andacht für Liste/Filter.
+  function statusVon(e) {
+    if (e.entwurf) return "entwurf";
+    if (e.datum && e.datum > heute()) return "geplant";
+    return "online";
+  }
+  function slugAusDatei(datei) { return String(datei).replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/\.md$/, ""); }
+
+  // --- Kurzmeldungen ---
+  function toast(text, art, dauer) {
+    var el = document.createElement("div");
+    el.className = "toast " + (art || "");
+    el.setAttribute("role", art === "fehler" ? "alert" : "status");
+    el.textContent = text;
+    $("toasts").appendChild(el);
+    requestAnimationFrame(function () { el.classList.add("sichtbar"); });
+    var weg = function () { el.classList.remove("sichtbar"); setTimeout(function () { el.remove(); }, 250); };
+    el.addEventListener("click", weg);
+    setTimeout(weg, dauer || (art === "fehler" ? 8000 : 4500));
   }
 
-  // --- Automatisch mitwachsende Textfelder ---
-  // Die Höhe folgt dem Inhalt (wie der Andachtstext); kein manuelles Ziehen nötig.
+  // --- Blätter (dialog-Elemente) ---
+  function oeffneSheet(d) {
+    if (d.open) return;
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+    document.body.classList.add("sheet-offen");
+  }
+  function schliesseSheet(d) {
+    if (!d.open) return;
+    if (typeof d.close === "function") d.close(); else { d.removeAttribute("open"); d.dispatchEvent(new Event("close")); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet"), function (d) {
+    d.addEventListener("close", function () {
+      if (!document.querySelector("dialog.sheet[open]")) document.body.classList.remove("sheet-offen");
+    });
+    // Tipp auf den abgedunkelten Hintergrund schließt das Blatt.
+    d.addEventListener("click", function (ev) { if (ev.target === d) schliesseSheet(d); });
+    Array.prototype.forEach.call(d.querySelectorAll("[data-schliessen]"), function (b) {
+      b.addEventListener("click", function () { schliesseSheet(d); });
+    });
+  });
+
+  // Rückfrage/Eingabe. Liefert false (abgebrochen), true (bestätigt) oder bei
+  // einer Eingabe deren Text.
+  var sheetDialog = $("sheet-dialog");
+  function dialogFrage(o) {
+    return new Promise(function (resolve) {
+      var eingabe = $("dlg-eingabe"), ok = $("dlg-ok"), abbr = $("dlg-abbrechen");
+      $("dlg-titel").textContent = o.titel || "";
+      $("dlg-text").textContent = o.text || "";
+      $("dlg-text").hidden = !o.text;
+      eingabe.hidden = !o.eingabe;
+      if (o.eingabe) {
+        eingabe.type = o.eingabe.typ || "text";
+        eingabe.value = o.eingabe.wert || "";
+        eingabe.placeholder = o.eingabe.platzhalter || "";
+        eingabe.setAttribute("autocomplete", o.eingabe.autocomplete || "off");
+        eingabe.setAttribute("autocapitalize", "off");
+      }
+      ok.textContent = o.ok || "OK";
+      ok.className = "knopf " + (o.gefahr ? "gefahr-voll" : "primaer");
+      abbr.textContent = o.abbrechen || "Abbrechen";
+      var fertig = false;
+      function ende(wert) {
+        if (fertig) return;
+        fertig = true;
+        sheetDialog.removeEventListener("close", beiClose);
+        schliesseSheet(sheetDialog);
+        resolve(wert);
+      }
+      function beiClose() { ende(false); }
+      ok.onclick = function () { ende(o.eingabe ? eingabe.value : true); };
+      abbr.onclick = function () { ende(false); };
+      eingabe.onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); ok.click(); } };
+      sheetDialog.addEventListener("close", beiClose);
+      oeffneSheet(sheetDialog);
+      if (o.eingabe) setTimeout(function () { eingabe.focus(); eingabe.select(); }, 60);
+    });
+  }
+
+  // Aktionsmenü aus Einträgen { text, hinweis, gefahr, deaktiviert, aktion }.
+  var sheetMenue = $("sheet-menue");
+  function zeigeMenue(eintraege) {
+    var liste = $("menue-liste");
+    liste.innerHTML = "";
+    eintraege.forEach(function (e) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "menue-eintrag" + (e.gefahr ? " gefahr" : "");
+      b.disabled = Boolean(e.deaktiviert);
+      var t = document.createElement("span");
+      t.className = "menue-eintrag__text";
+      t.textContent = e.text;
+      b.appendChild(t);
+      if (e.hinweis) {
+        var h = document.createElement("span");
+        h.className = "menue-eintrag__hinweis";
+        h.textContent = e.hinweis;
+        b.appendChild(h);
+      }
+      b.addEventListener("click", function () { schliesseSheet(sheetMenue); setTimeout(e.aktion, 0); });
+      liste.appendChild(b);
+    });
+    oeffneSheet(sheetMenue);
+  }
+
+  // --- Bildschirmtastatur: Aktionsleiste ausblenden, solange getippt wird ---
+  var grobZeiger = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  function istTextfeld(el) {
+    return el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && /^(text|search|email|password|url)$/.test(el.type)));
+  }
+  function pruefeTastatur() {
+    document.body.classList.toggle("tastatur", grobZeiger && istTextfeld(document.activeElement) && !document.querySelector("dialog.sheet[open]"));
+  }
+  document.addEventListener("focusin", pruefeTastatur);
+  document.addEventListener("focusout", function () { setTimeout(pruefeTastatur, 120); });
+
+  // --- Verlauf: Zurück-Taste/-Geste des Handys führt zur Liste statt aus dem Admin ---
+  if (!history.state || !history.state.ansicht) history.replaceState({ ansicht: "liste" }, "");
+  function setzeVerlauf(ansicht) {
+    if (!history.state || history.state.ansicht !== ansicht) history.pushState({ ansicht: ansicht }, "");
+  }
+  function zurueck() {
+    if (history.state && history.state.ansicht && history.state.ansicht !== "liste") history.back();
+    else zurListe();
+  }
+  async function zurListe() {
+    if (sichtbar(editorAnsicht)) {
+      if (!ohneNachfrage && !(await darfVerlassen())) return false;
+      schliesseEditor();
+    } else if (sichtbar(werkzeugAnsicht)) {
+      zeigeNur(listenAnsicht);
+    }
+    return true;
+  }
+  window.addEventListener("popstate", async function (ev) {
+    var ziel = (ev.state && ev.state.ansicht) || "liste";
+    if (ziel !== "liste") return; // „Vorwärts“ in eine alte Ansicht: Liste bleibt
+    if (document.querySelector("dialog.sheet[open]")) {
+      Array.prototype.forEach.call(document.querySelectorAll("dialog.sheet[open]"), schliesseSheet);
+    }
+    var ok = await zurListe();
+    if (!ok) history.pushState({ ansicht: "editor" }, ""); // Verlassen abgebrochen
+  });
+
+  // ===================================================================
+  // Auto-wachsende Textfelder
+  // ===================================================================
   function autoWachsen(el) {
-    if (!el) return;
-    // Scrollposition der Seite merken: Das kurzzeitige Zurücksetzen der Höhe
-    // auf "auto" verkürzt das Dokument, woraufhin der Browser die
-    // Scrollposition „festklemmt". Ohne Wiederherstellung springt der Text
-    // beim Tippen/Löschen weg und man kann nicht mehr sauber scrollen.
+    if (!el || el.offsetParent === null) return;
+    // Scrollposition merken: Das kurze Zurücksetzen auf "auto" verkürzt das
+    // Dokument, ohne Wiederherstellung springt der Text beim Tippen weg.
     var x = window.scrollX, y = window.scrollY;
     el.style.height = "auto";
     el.style.height = (el.scrollHeight + 2) + "px";
-    // Neue Höhe erzwingen (Reflow), damit die Seite wieder ihre volle Höhe
-    // hat, bevor wir die gemerkte Scrollposition zurücksetzen.
     void el.offsetHeight;
     if (window.scrollX !== x || window.scrollY !== y) window.scrollTo(x, y);
   }
-  var autoFelder = [feldLosung, feldBeschreibung, feldInhalt];
-  [feldLosung, feldBeschreibung].forEach(function (el) {
+  var autoFelder = [feldLosung, feldBeschreibung, feldFrage, feldInhalt];
+  [feldLosung, feldBeschreibung, feldFrage].forEach(function (el) {
     el.addEventListener("input", function () { autoWachsen(el); });
   });
   function aktualisiereAutoHoehen() { autoFelder.forEach(autoWachsen); }
+  $("details").addEventListener("toggle", aktualisiereAutoHoehen);
 
-  // --- Login ---
-  document.getElementById("login-formular").addEventListener("submit", async function (ev) {
+  // ===================================================================
+  // Login / Abmelden
+  // ===================================================================
+  $("login-formular").addEventListener("submit", async function (ev) {
     ev.preventDefault();
-    var status = document.getElementById("login-status");
-    var feld = document.getElementById("passwort-feld");
+    var status = $("login-status");
+    var feld = $("passwort-feld");
     var knopf = this.querySelector("button[type=submit]");
-    // Sofort sichtbar machen, dass die Anmeldung läuft – und das Formular
-    // sperren, damit es nicht doppelt abgeschickt wird.
     status.className = "status";
     status.textContent = "Anmeldung läuft …";
     feld.disabled = true;
@@ -822,9 +1102,6 @@
       await api("/api/login", { method: "POST", body: JSON.stringify({ passwort: feld.value }) });
       feld.value = "";
       status.textContent = "";
-      abmeldenBtn.classList.remove("versteckt");
-      // Login-Formular sofort ausblenden und den Ladehinweis der Liste zeigen,
-      // statt das (nun leere) Passwortfeld während des Ladens stehen zu lassen.
       zeigeNur(listenAnsicht);
       await ladeListe();
     } catch (e) {
@@ -836,164 +1113,111 @@
     }
   });
 
-  abmeldenBtn.addEventListener("click", async function () {
+  async function abmelden() {
     try { await api("/api/logout", { method: "POST" }); } catch (e) {}
     vergissSitzung();
-    abmeldenBtn.classList.add("versteckt");
+    history.replaceState({ ansicht: "liste" }, "");
     zeigeNur(loginAnsicht);
-  });
+  }
+  $("abmelden-btn").addEventListener("click", abmelden);
 
-  // --- Telegram testen ---
-  // Sendet eine Testnachricht in den Kanal und zeigt im Erfolgsfall eine grüne,
-  // sonst eine rote Meldung mit dem genauen Grund (nicht eingerichtet, Token
-  // ungültig, Kanal/Rechte …). So wird sichtbar, warum der automatische Versand
-  // ggf. nicht ankommt.
-  var telegramTestBtn = document.getElementById("telegram-test-btn");
-  telegramTestBtn.addEventListener("click", async function () {
-    var status = document.getElementById("telegram-test-status");
-    status.className = "status";
-    status.textContent = "Sende Testnachricht …";
-    telegramTestBtn.disabled = true;
+  // Abgelaufene Anmeldung: Text bleibt erhalten, nach erneutem Login wird
+  // direkt noch einmal gespeichert.
+  async function neuAnmelden(erneut) {
+    var pw = await dialogFrage({
+      titel: "Anmeldung abgelaufen",
+      text: "Dein Text bleibt erhalten. Bitte melde dich neu an – danach wird direkt erneut gespeichert.",
+      eingabe: { typ: "password", platzhalter: "Passwort", autocomplete: "current-password" },
+      ok: "Anmelden & speichern",
+    });
+    if (pw === false) return;
     try {
-      var daten = await api("/api/telegram-test", { method: "POST" });
-      status.className = "status " + (daten && daten.ok ? "erfolg" : "fehler");
-      status.textContent = (daten && daten.meldung) || (daten && daten.ok ? "Gesendet." : "Fehlgeschlagen.");
+      await api("/api/login", { method: "POST", body: JSON.stringify({ passwort: pw }) });
+      erneut();
     } catch (e) {
-      status.className = "status fehler";
-      status.textContent = e.message || "Test fehlgeschlagen.";
-    } finally {
-      telegramTestBtn.disabled = false;
+      toast(e.message, "fehler");
+      neuAnmelden(erneut);
     }
-  });
+  }
 
-  // --- Newsletter (E-Mail / Brevo) testen ---
-  // Prüft die Brevo-Einrichtung und schickt eine Testmail an die eigene
-  // Absender-Adresse; zeigt im Fehlerfall den genauen Grund an.
-  var newsletterTestBtn = document.getElementById("newsletter-test-btn");
-  newsletterTestBtn.addEventListener("click", async function () {
-    var status = document.getElementById("newsletter-test-status");
-    status.className = "status";
-    status.textContent = "Prüfe Einrichtung und sende Testmail …";
-    newsletterTestBtn.disabled = true;
-    try {
-      var daten = await api("/api/newsletter-test", { method: "POST" });
-      status.className = "status " + (daten && daten.ok ? "erfolg" : "fehler");
-      status.textContent = (daten && daten.meldung) || (daten && daten.ok ? "Gesendet." : "Fehlgeschlagen.");
-    } catch (e) {
-      status.className = "status fehler";
-      status.textContent = e.message || "Test fehlgeschlagen.";
-    } finally {
-      newsletterTestBtn.disabled = false;
-    }
+  // ===================================================================
+  // Werkzeuge (Telegram / Newsletter)
+  // ===================================================================
+  function werkzeugKnopf(knopfId, statusId, laufText, aufruf) {
+    var knopf = $(knopfId);
+    knopf.addEventListener("click", async function () {
+      var status = $(statusId);
+      var optionen = aufruf();
+      if (!optionen) return;
+      status.className = "status";
+      status.textContent = laufText;
+      knopf.disabled = true;
+      try {
+        var daten = await api(optionen.pfad, optionen.init);
+        status.className = "status " + (daten && daten.ok ? "erfolg" : "fehler");
+        status.textContent = (daten && daten.meldung) || (daten && daten.ok ? "Gesendet." : "Fehlgeschlagen.");
+      } catch (e) {
+        status.className = "status fehler";
+        status.textContent = e.message || "Test fehlgeschlagen.";
+      } finally {
+        knopf.disabled = false;
+      }
+    });
+  }
+  werkzeugKnopf("telegram-test-btn", "telegram-test-status", "Sende Testnachricht …", function () {
+    return { pfad: "/api/telegram-test", init: { method: "POST" } };
   });
-
-  // --- Newsletter: echte Vorschau der heutigen Andacht an eine Test-Adresse ---
-  // Schickt die fertig formatierte Newsletter-Mail der heutigen (fälligen)
-  // Andacht an EINE eingegebene Adresse – ohne Versand an die Abonnenten und
-  // ohne den "gesendet"-Merker zu ändern. So sieht man, wie die Mail wirklich
-  // aussieht. Die zuletzt genutzte Adresse wird lokal im Browser gemerkt (bleibt
-  // also aus dem Repo/Git heraus).
+  werkzeugKnopf("newsletter-test-btn", "newsletter-test-status", "Prüfe Einrichtung und sende Testmail …", function () {
+    return { pfad: "/api/newsletter-test", init: { method: "POST" } };
+  });
+  // Zuletzt genutzte Test-Adresse lokal im Browser merken (bleibt aus dem Repo).
   var VORSCHAU_AN_KEY = "gdft-newsletter-vorschau-an";
-  var newsletterVorschauBtn = document.getElementById("newsletter-vorschau-btn");
-  var newsletterVorschauAn = document.getElementById("newsletter-vorschau-an");
-  try {
-    var gemerkt = localStorage.getItem(VORSCHAU_AN_KEY);
-    if (gemerkt) newsletterVorschauAn.value = gemerkt;
-  } catch (e) { /* localStorage evtl. nicht verfügbar */ }
-  newsletterVorschauBtn.addEventListener("click", async function () {
-    var status = document.getElementById("newsletter-vorschau-status");
+  var newsletterVorschauAn = $("newsletter-vorschau-an");
+  try { var gemerkt = localStorage.getItem(VORSCHAU_AN_KEY); if (gemerkt) newsletterVorschauAn.value = gemerkt; } catch (e) {}
+  werkzeugKnopf("newsletter-vorschau-btn", "newsletter-vorschau-status", "Sende Test-Newsletter der heutigen Andacht …", function () {
     var an = (newsletterVorschauAn.value || "").trim();
     if (!an) {
-      status.className = "status fehler";
-      status.textContent = "Bitte oben eine Empfänger-Adresse eingeben (z. B. deine Gmail).";
+      var s = $("newsletter-vorschau-status");
+      s.className = "status fehler";
+      s.textContent = "Bitte eine Empfänger-Adresse eingeben (z. B. deine Gmail).";
       newsletterVorschauAn.focus();
-      return;
+      return null;
     }
-    try { localStorage.setItem(VORSCHAU_AN_KEY, an); } catch (e) { /* egal */ }
-    status.className = "status";
-    status.textContent = "Sende Test-Newsletter der heutigen Andacht an " + an + " …";
-    newsletterVorschauBtn.disabled = true;
-    try {
-      var daten = await api("/api/newsletter-vorschau", {
-        method: "POST",
-        body: JSON.stringify({ an: an }),
-      });
-      status.className = "status " + (daten && daten.ok ? "erfolg" : "fehler");
-      status.textContent = (daten && daten.meldung) || (daten && daten.ok ? "Gesendet." : "Fehlgeschlagen.");
-    } catch (e) {
-      status.className = "status fehler";
-      status.textContent = e.message || "Test fehlgeschlagen.";
-    } finally {
-      newsletterVorschauBtn.disabled = false;
-    }
+    try { localStorage.setItem(VORSCHAU_AN_KEY, an); } catch (e) {}
+    return { pfad: "/api/newsletter-vorschau", init: { method: "POST", body: JSON.stringify({ an: an }) } };
   });
 
-  // --- Liste ---
-  async function ladeListe() {
-    var status = document.getElementById("liste-status");
-    var liste = document.getElementById("liste");
-    liste.innerHTML = "";
-    status.textContent = "Lade …";
+  function oeffneWerkzeuge() {
+    zeigeNur(werkzeugAnsicht);
+    setzeVerlauf("werkzeuge");
+    window.scrollTo(0, 0);
+  }
+  $("werkzeug-zurueck-btn").addEventListener("click", zurueck);
+
+  // ===================================================================
+  // Liste
+  // ===================================================================
+  async function ladeListe(opt) {
+    opt = opt || {};
+    var status = $("liste-status");
+    if (!alleAndachten.length) status.textContent = "Lade …";
+    status.className = "status";
     ladeAnzeige(true);
     try {
       var daten = await api("/api/andachten");
       alleAndachten = daten.eintraege || [];
-      status.textContent = daten.eintraege.length ? "" : "Noch keine Andachten vorhanden.";
-      daten.eintraege.forEach(function (e) {
-        var li = document.createElement("li");
-
-        var info = document.createElement("div");
-        info.className = "eintrag-info";
-
-        var titelZeile = document.createElement("div");
-        titelZeile.className = "eintrag-titel-zeile";
-        var titel = document.createElement("span");
-        titel.className = "eintrag-titel";
-        titel.textContent = e.titel;
-        titelZeile.appendChild(titel);
-        if (e.entwurf) {
-          var badge = document.createElement("span");
-          badge.className = "badge";
-          badge.textContent = "Entwurf";
-          titelZeile.appendChild(badge);
-        }
-
-        var datum = document.createElement("span");
-        datum.className = "eintrag-datum";
-        datum.textContent = e.datum;
-        info.appendChild(titelZeile);
-        info.appendChild(datum);
-
-        var aktionen = document.createElement("div");
-        aktionen.className = "eintrag-aktionen";
-
-        var vorschau = document.createElement("button");
-        vorschau.className = "sekundaer";
-        vorschau.type = "button";
-        vorschau.textContent = "Vorschau";
-        vorschau.addEventListener("click", function () { oeffneVorschau(e.datei); });
-        aktionen.appendChild(vorschau);
-
-        var bearbeiten = document.createElement("button");
-        bearbeiten.className = "sekundaer";
-        bearbeiten.type = "button";
-        bearbeiten.textContent = "Bearbeiten";
-        bearbeiten.addEventListener("click", function () { oeffneEditor(e.datei); });
-        aktionen.appendChild(bearbeiten);
-
-        li.appendChild(info);
-        li.appendChild(aktionen);
-        liste.appendChild(li);
-      });
-      abmeldenBtn.classList.remove("versteckt");
-      // Falls der Editor beim letzten Mal offen war (z. B. mobiler Tab-Reload),
-      // ihn samt gewähltem Datum und Text wiederherstellen statt zur Liste.
-      if (await versucheSitzungWiederherzustellen()) return;
-      zeigeNur(listenAnsicht);
+      status.textContent = "";
+      renderListe();
+      // War der Editor zuletzt offen (z. B. mobiler Tab-Reload), ihn mit Datum
+      // und Text wiederherstellen statt zur Liste zu springen.
+      if (!opt.ohneWiederherstellung && await versucheSitzungWiederherzustellen()) return;
+      if (!sichtbar(editorAnsicht) && !sichtbar(werkzeugAnsicht)) zeigeNur(listenAnsicht);
     } catch (e) {
-      if (String(e.message).indexOf("angemeldet") !== -1) {
+      if (e.status === 401 || String(e.message).indexOf("angemeldet") !== -1) {
         zeigeNur(loginAnsicht);
+        setTimeout(function () { $("passwort-feld").focus(); }, 50);
       } else {
+        status.className = "status fehler";
         status.textContent = e.message;
         zeigeNur(listenAnsicht);
       }
@@ -1002,14 +1226,147 @@
     }
   }
 
-  document.getElementById("neu-btn").addEventListener("click", function () { oeffneEditor(null); });
-  document.getElementById("abbrechen-btn").addEventListener("click", function () {
-    if (!darfVerlassen()) return;
-    vergissSitzung();
-    ladeListe();
+  function belegtMap() {
+    var map = {};
+    alleAndachten.forEach(function (e) {
+      if (!e.datum) return;
+      if (!map[e.datum]) map[e.datum] = { veroeff: false, entwurf: false, eintraege: [] };
+      map[e.datum].eintraege.push(e);
+      if (e.entwurf) map[e.datum].entwurf = true; else map[e.datum].veroeff = true;
+    });
+    return map;
+  }
+  // Veröffentlichte Andacht hat Vorrang vor einem Entwurf am selben Tag.
+  function hauptEintrag(eintraege) {
+    for (var i = 0; i < eintraege.length; i++) if (!eintraege[i].entwurf) return eintraege[i];
+    return eintraege[0] || null;
+  }
+
+  function renderListe() {
+    renderTage();
+    var zaehler = { alle: alleAndachten.length, entwurf: 0, geplant: 0, online: 0 };
+    alleAndachten.forEach(function (e) { zaehler[statusVon(e)]++; });
+    Array.prototype.forEach.call(document.querySelectorAll("#filter-chips .chip"), function (c) {
+      var f = c.getAttribute("data-filter");
+      c.setAttribute("aria-pressed", String(f === filter));
+      c.querySelector(".zahl").textContent = zaehler[f];
+    });
+
+    var q = suchbegriff.trim().toLowerCase();
+    var treffer = alleAndachten.filter(function (e) {
+      if (filter !== "alle" && statusVon(e) !== filter) return false;
+      if (!q) return true;
+      return [e.titel, e.stelle, e.datum, formatiereDatum(e.datum)].join(" ").toLowerCase().indexOf(q) !== -1;
+    });
+    // Geplante in zeitlicher Reihenfolge (nächste zuerst), sonst neueste zuerst.
+    if (filter === "geplant") treffer = treffer.slice().reverse();
+    $("tage-bereich").hidden = Boolean(q) || filter !== "alle";
+
+    var ziel = $("liste");
+    ziel.innerHTML = "";
+    if (!treffer.length) {
+      var leer = document.createElement("p");
+      leer.className = "leer-hinweis";
+      leer.textContent = alleAndachten.length ? "Keine passenden Andachten gefunden." : "Noch keine Andachten vorhanden.";
+      ziel.appendChild(leer);
+      return;
+    }
+
+    var aktMonat = "", ul = null;
+    treffer.forEach(function (e) {
+      var monat = (e.datum || "").slice(0, 7);
+      if (monat !== aktMonat || !ul) {
+        aktMonat = monat;
+        var h = document.createElement("h3");
+        h.className = "monat-titel";
+        h.textContent = e.datum ? fmt(e.datum, { month: "long", year: "numeric" }) : "Ohne Datum";
+        ziel.appendChild(h);
+        ul = document.createElement("ul");
+        ul.className = "eintraege";
+        ziel.appendChild(ul);
+      }
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "eintrag";
+      var st = statusVon(e);
+      b.innerHTML =
+        '<span class="eintrag__datum"><span class="nr"></span><span class="wt"></span></span>' +
+        '<span class="eintrag__info"><span class="eintrag__titel"></span><span class="eintrag__unter"></span></span>' +
+        '<svg class="eintrag__pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>';
+      b.querySelector(".nr").textContent = e.datum ? String(Number(e.datum.slice(8, 10))) : "–";
+      b.querySelector(".wt").textContent = e.datum ? wochentagKurz(e.datum) : "";
+      b.querySelector(".eintrag__titel").textContent = e.titel;
+      var unter = b.querySelector(".eintrag__unter");
+      if (st !== "online") {
+        var badge = document.createElement("span");
+        badge.className = "badge " + st;
+        badge.textContent = st === "entwurf" ? "Entwurf" : "Geplant";
+        unter.appendChild(badge);
+      }
+      if (e.stelle) unter.appendChild(document.createTextNode(e.stelle));
+      b.setAttribute("aria-label", e.titel + ", " + formatiereDatum(e.datum) + (st !== "online" ? ", " + (st === "entwurf" ? "Entwurf" : "geplant") : ""));
+      b.addEventListener("click", function () { oeffneEditor(e.datei); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  // Leiste „Die nächsten 14 Tage“: zeigt Lücken im Plan auf einen Blick.
+  function renderTage() {
+    var box = $("tage");
+    box.innerHTML = "";
+    var belegt = belegtMap();
+    var start = heute();
+    var frei = 0;
+    for (var i = 0; i < 14; i++) {
+      var iso = isoPlusTage(start, i);
+      var info = belegt[iso];
+      var b = document.createElement("button");
+      b.type = "button";
+      var art = !info ? "frei" : info.veroeff ? "veroeff" : "entwurf";
+      if (art === "frei") frei++;
+      b.className = "tag-kachel " + art + (i === 0 ? " heute" : "");
+      b.innerHTML = '<span class="wt"></span><span class="nr"></span><span class="mark" aria-hidden="true"></span>';
+      b.querySelector(".wt").textContent = i === 0 ? "Heute" : wochentagKurz(iso);
+      b.querySelector(".nr").textContent = String(Number(iso.slice(8, 10)));
+      b.querySelector(".mark").textContent = art === "frei" ? "+" : art === "veroeff" ? "✓" : "✎";
+      var haupt = info ? hauptEintrag(info.eintraege) : null;
+      b.setAttribute("aria-label", formatiereDatum(iso) + ": " + (haupt ? haupt.titel + (haupt.entwurf ? " (Entwurf)" : "") : "frei – neue Andacht anlegen"));
+      b.title = haupt ? haupt.titel : "Frei";
+      (function (iso, haupt) {
+        b.addEventListener("click", function () {
+          if (haupt) oeffneEditor(haupt.datei); else oeffneEditor(null, iso);
+        });
+      })(iso, haupt);
+      box.appendChild(b);
+    }
+    $("tage-info").textContent = frei ? (frei === 1 ? "1 Tag frei" : frei + " Tage frei") : "alles belegt";
+  }
+
+  $("suche").addEventListener("input", function () { suchbegriff = this.value; renderListe(); });
+  $("filter-chips").addEventListener("click", function (ev) {
+    var c = ev.target.closest(".chip");
+    if (!c) return;
+    filter = c.getAttribute("data-filter");
+    renderListe();
   });
 
-  // --- Auto-Speichern (im Browser) ---
+  $("neu-btn").addEventListener("click", function () { oeffneEditor(null); });
+  $("listen-menue-btn").addEventListener("click", function () {
+    zeigeMenue([
+      { text: "Neue Andacht", aktion: function () { oeffneEditor(null); } },
+      { text: "Neue Andacht aus Entwurf einfügen", hinweis: "Fertigen Text mit Kopfteil (z. B. von Claude) einfügen", aktion: function () { oeffneEditor(null).then(oeffneImport); } },
+      { text: "Liste aktualisieren", aktion: function () { ladeListe({ ohneWiederherstellung: true }); } },
+      { text: "Werkzeuge & Tests", hinweis: "Telegram, Newsletter, Test-Mail", aktion: oeffneWerkzeuge },
+      { text: "Website öffnen", aktion: function () { window.open("/", "_blank"); } },
+      { text: "Abmelden", gefahr: true, aktion: abmelden },
+    ]);
+  });
+
+  // ===================================================================
+  // Auto-Speichern (im Browser)
+  // ===================================================================
   function autospeicherSchluessel() {
     return "gdft:auto:" + (aktuellerEintrag ? aktuellerEintrag.datei : "neu");
   }
@@ -1022,8 +1379,16 @@
       stelle: feldStelle.value,
       beschreibung: feldBeschreibung.value,
       schlagwoerter: feldSchlagwoerter.value,
+      frage: feldFrage.value,
       inhalt: feldInhalt.value,
     };
+  }
+  // Vergleichsstand ohne leeres „frage“-Feld, damit ältere lokale Sicherungen
+  // (vor Einführung des Felds) nicht fälschlich als „geändert“ gelten.
+  function vergleich(z) {
+    var k = Object.assign({}, z);
+    if (!k.frage) delete k.frage;
+    return JSON.stringify(k);
   }
 
   function hatInhalt(z) {
@@ -1031,54 +1396,43 @@
     return Boolean((z.titel && z.titel.trim()) || (z.inhalt && z.inhalt.trim()) ||
       (z.losung && z.losung.trim()) || (z.stelle && z.stelle.trim()));
   }
-
-  // Lohnt es, den Stand nach einem Tab-Reload wiederherzustellen? Ja, sobald es
-  // Inhalt gibt – oder auch nur ein bewusst gewähltes (nicht-heutiges) Datum,
-  // damit ein frisch gewählter Tag nicht auf heute zurückspringt.
+  // Lohnt die Wiederherstellung nach einem Tab-Reload? Ja bei Inhalt – oder bei
+  // einem bewusst gewählten (nicht-heutigen) Datum.
   function lohntWiederherstellung(z) {
     if (!z) return false;
     return hatInhalt(z) || Boolean(z.datum && z.datum !== heute());
   }
 
-  // Gibt es ungespeicherte Änderungen gegenüber dem zuletzt geladenen Stand?
   function gibtUngespeicherteAenderungen() {
-    var jetzt = JSON.stringify(sammleFormular());
-    if (aktuellerEintrag) return jetzt !== serverZustand;
+    if (aktuellerEintrag) return vergleich(sammleFormular()) !== serverZustand;
     return hatInhalt(sammleFormular());
   }
 
-  // Vor einem Ansichtswechsel abfragen, wenn Änderungen verloren gingen.
-  function darfVerlassen() {
+  async function darfVerlassen() {
     if (!gibtUngespeicherteAenderungen()) return true;
-    return confirm("Es gibt noch nicht gespeicherte Änderungen. Möchtest du sie verwerfen und trotzdem wechseln?");
+    return dialogFrage({
+      titel: "Änderungen verwerfen?",
+      text: "Es gibt noch nicht gespeicherte Änderungen. (Eine Sicherung bleibt auf diesem Gerät erhalten und wird beim nächsten Öffnen angeboten.)",
+      ok: "Verwerfen",
+      abbrechen: "Weiter bearbeiten",
+      gefahr: true,
+    });
   }
 
   function ladeLokal(schluessel) {
-    try {
-      var roh = localStorage.getItem(schluessel);
-      return roh ? JSON.parse(roh) : null;
-    } catch (e) { return null; }
+    try { var roh = localStorage.getItem(schluessel); return roh ? JSON.parse(roh) : null; } catch (e) { return null; }
   }
+  function loescheLokal(schluessel) { try { localStorage.removeItem(schluessel); } catch (e) {} }
 
-  function loescheLokal(schluessel) {
-    try { localStorage.removeItem(schluessel); } catch (e) {}
-  }
-
-  // --- Editor-Sitzung merken (überlebt einen mobilen Tab-Reload) ---
-  // Damit nach dem Neuladen der Editor mit demselben Datum und Text wieder
-  // erscheint, statt zur Liste zurückzuspringen und das Datum auf heute zu setzen.
+  // Editor-Sitzung merken (überlebt einen mobilen Tab-Reload).
   var SITZUNG_KEY = "gdft:sitzung";
-
   function merkeSitzung() {
     try {
       localStorage.setItem(SITZUNG_KEY, JSON.stringify({
-        offen: true,
-        datei: aktuellerEintrag ? aktuellerEintrag.datei : null,
-        ts: Date.now(),
+        offen: true, datei: aktuellerEintrag ? aktuellerEintrag.datei : null, ts: Date.now(),
       }));
-    } catch (e) { /* localStorage evtl. nicht verfügbar */ }
+    } catch (e) {}
   }
-
   function vergissSitzung() { loescheLokal(SITZUNG_KEY); }
 
   function speichereLokalJetzt() {
@@ -1087,35 +1441,26 @@
       localStorage.setItem(autospeicherSchluessel(), JSON.stringify({ stand: sammleFormular(), ts: Date.now() }));
       merkeSitzung();
       var zeit = new Date();
-      autospeicherStatus.textContent = "Automatisch gesichert um " +
-        String(zeit.getHours()).padStart(2, "0") + ":" + String(zeit.getMinutes()).padStart(2, "0") + " Uhr.";
-    } catch (e) { /* localStorage evtl. nicht verfügbar */ }
+      autospeicherStatus.textContent = "Auf dem Gerät gesichert · " +
+        String(zeit.getHours()).padStart(2, "0") + ":" + String(zeit.getMinutes()).padStart(2, "0") + " Uhr";
+    } catch (e) {}
   }
 
-  // Nach dem Laden (mobiler Tab-Reload): war der Editor zuletzt offen und gibt es
-  // einen gesicherten Stand, den Editor damit wiederherstellen (inkl. Datum).
   async function versucheSitzungWiederherzustellen() {
     var s = ladeLokal(SITZUNG_KEY);
     if (!s || !s.offen) return false;
-    // Zu alte Sitzungen ignorieren (der Auto-Speicher-Stand bleibt erhalten und
-    // wird beim nächsten Öffnen wie gewohnt als „Weiterschreiben?“ angeboten).
-    // Die Anmeldung läuft schon nach 8 Stunden ab, ein Handy-Tab bleibt aber oft
-    // Tage liegen – daher großzügig 14 Tage.
+    // Großzügig 14 Tage: Ein Handy-Tab bleibt oft lange liegen.
     if (Date.now() - (s.ts || 0) > 14 * 24 * 60 * 60 * 1000) { vergissSitzung(); return false; }
-    var draftKey = "gdft:auto:" + (s.datei || "neu");
-    var draft = ladeLokal(draftKey);
+    var draft = ladeLokal("gdft:auto:" + (s.datei || "neu"));
     if (!draft || !lohntWiederherstellung(draft.stand)) return false;
-    try {
-      await oeffneEditor(s.datei || null, null, true);
-    } catch (e) { return false; }
-    return !editorAnsicht.classList.contains("versteckt");
+    try { await oeffneEditor(s.datei || null, null, true); } catch (e) { return false; }
+    return sichtbar(editorAnsicht);
   }
 
-  // Sicherheitsnetz: alle 10 Sekunden sichern, solange der Editor offen ist und
-  // sich etwas geändert hat (zusätzlich zum Sichern bei jeder Eingabe).
+  // Sicherheitsnetz: alle 10 Sekunden sichern, solange sich etwas geändert hat.
   var letzterAutoStand = "";
   setInterval(function () {
-    if (editorAnsicht.classList.contains("versteckt") || fuelleGerade || speichertGerade) return;
+    if (!sichtbar(editorAnsicht) || fuelleGerade || speichertGerade) return;
     var stand = JSON.stringify(sammleFormular());
     if (stand === letzterAutoStand) return;
     letzterAutoStand = stand;
@@ -1136,34 +1481,104 @@
     feldStelle.value = z.stelle || "";
     feldBeschreibung.value = z.beschreibung || "";
     feldSchlagwoerter.value = z.schlagwoerter || "";
+    feldFrage.value = z.frage || "";
     feldInhalt.value = z.inhalt || "";
     aktualisiereAutoHoehen();
+    aktualisiereZaehler();
+    aktualisiereDatumsanzeige();
     fuelleGerade = false;
   }
 
-  // --- Kalender & Doppel-Warnung ---
+  // Sichern, bevor die Seite in den Hintergrund geht (mobil zuverlässiger als
+  // nur "beforeunload").
+  function sichereFallsEditorOffen() { if (sichtbar(editorAnsicht)) speichereLokalJetzt(); }
+  window.addEventListener("beforeunload", sichereFallsEditorOffen);
+  window.addEventListener("pagehide", sichereFallsEditorOffen);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") sichereFallsEditorOffen();
+  });
 
-  // Belegte Tage: Datum -> { veroeff, entwurf, eintraege:[{datei,titel,entwurf}] }
-  function belegtMap() {
-    var map = {};
-    alleAndachten.forEach(function (e) {
-      if (!e.datum) return;
-      if (!map[e.datum]) map[e.datum] = { veroeff: false, entwurf: false, eintraege: [] };
-      map[e.datum].eintraege.push({ datei: e.datei, titel: e.titel, entwurf: e.entwurf });
-      if (e.entwurf) map[e.datum].entwurf = true; else map[e.datum].veroeff = true;
-    });
-    return map;
+  function zeigeWiederherstellen(text, stand) {
+    $("wiederherstellen-text").textContent = text;
+    wiederherstellenHinweis.hidden = false;
+    $("wiederherstellen-btn").onclick = function () {
+      fuelleFormular(stand);
+      wiederherstellenHinweis.hidden = true;
+      speichereLokalJetzt();
+    };
+    $("verwerfen-btn").onclick = function () {
+      loescheLokal(autospeicherSchluessel());
+      wiederherstellenHinweis.hidden = true;
+      autospeicherStatus.textContent = "";
+    };
   }
 
-  // Erster Tag des Monats zu einem ISO-Datum (sonst aktueller Monat).
+  // ===================================================================
+  // Zähler (Wörter, Lesezeit, Details)
+  // ===================================================================
+  function zaehleWoerter(text) {
+    return String(text || "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .split(/\s+/)
+      .filter(function (w) { return /[A-Za-zÄÖÜäöüß0-9]/.test(w); }).length;
+  }
+  function aktualisiereZaehler() {
+    var n = zaehleWoerter(feldInhalt.value);
+    var wz = $("wortzahl");
+    wz.textContent = n === 1 ? "1 Wort · Ziel 250–450" : n + " Wörter · Ziel 250–450";
+    wz.className = "wortzahl " + (n === 0 ? "" : n >= 250 && n <= 450 ? "ok" : "knapp");
+    $("lesezeit").textContent = n ? "ca. " + Math.max(1, Math.round(n / 180)) + " Min. Lesezeit" : "";
+
+    var b = feldBeschreibung.value.trim().length;
+    $("beschreibung-zahl").textContent = b + " / ~160";
+    var gefuellt = [feldBeschreibung, feldSchlagwoerter, feldFrage].filter(function (f) { return f.value.trim(); }).length;
+    $("details-info").textContent = gefuellt + "/3";
+  }
+
+  // ===================================================================
+  // Datum: Anzeige, Doppel-Warnung, Kalender-Blatt
+  // ===================================================================
+  function belegteAndere(iso) {
+    var info = belegtMap()[iso];
+    if (!info) return [];
+    return info.eintraege.filter(function (e) { return !aktuellerEintrag || e.datei !== aktuellerEintrag.datei; });
+  }
+
+  function aktualisiereDatumsanzeige() {
+    var iso = feldDatum.value;
+    $("datum-text").textContent = iso ? formatiereDatum(iso) : "Kein Datum gewählt";
+    var h = heute();
+    var info = "";
+    if (iso === h) info = "Heute";
+    else if (iso === isoPlusTage(h, 1)) info = "Morgen – erscheint automatisch um 6 Uhr";
+    else if (iso > h) info = "Erscheint automatisch an diesem Tag um 6 Uhr";
+    else if (iso) info = "Liegt in der Vergangenheit";
+    $("datum-info").textContent = info;
+
+    var warnung = $("datum-warnung");
+    var andere = iso ? belegteAndere(iso) : [];
+    warnung.innerHTML = "";
+    warnung.hidden = !andere.length;
+    if (andere.length) {
+      var haupt = hauptEintrag(andere);
+      var span = document.createElement("span");
+      span.textContent = "An diesem Tag gibt es schon: „" + haupt.titel + "“" + (haupt.entwurf ? " (Entwurf)" : "");
+      var knopf = document.createElement("button");
+      knopf.type = "button";
+      knopf.className = "knopf sekundaer klein";
+      knopf.textContent = "Öffnen";
+      knopf.addEventListener("click", async function () {
+        if (await darfVerlassen()) oeffneEditor(haupt.datei);
+      });
+      warnung.appendChild(span);
+      warnung.appendChild(knopf);
+    }
+  }
+
   function monatAusDatum(iso) {
     var basis = iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : heute();
     var t = basis.split("-");
     return new Date(Number(t[0]), Number(t[1]) - 1, 1);
-  }
-
-  function isoAusTeilen(jahr, monat0, tag) {
-    return jahr + "-" + String(monat0 + 1).padStart(2, "0") + "-" + String(tag).padStart(2, "0");
   }
 
   function renderKalender() {
@@ -1175,14 +1590,10 @@
     var belegt = belegtMap();
     var heuteStr = heute();
     var gewaehlt = feldDatum.value;
-    var wochentage = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
     var html = "";
-    wochentage.forEach(function (w) { html += '<div class="kalender-wochentag">' + w + "</div>"; });
-
-    // Wochenbeginn Montag: Sonntag(0) -> 6, Montag(1) -> 0 …
-    var start = (new Date(jahr, monat, 1).getDay() + 6) % 7;
+    ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].forEach(function (w) { html += '<div class="kalender-wochentag">' + w + "</div>"; });
+    var start = (new Date(jahr, monat, 1).getDay() + 6) % 7; // Wochenbeginn Montag
     for (var i = 0; i < start; i++) html += '<div class="kalender-tag leer"></div>';
-
     var tageImMonat = new Date(jahr, monat + 1, 0).getDate();
     for (var t = 1; t <= tageImMonat; t++) {
       var iso = isoAusTeilen(jahr, monat, t);
@@ -1190,429 +1601,536 @@
       var klassen = ["kalender-tag"];
       if (iso === heuteStr) klassen.push("heute");
       if (iso === gewaehlt) klassen.push("gewaehlt");
-      var punkte = "";
-      var titelAttr = "";
+      if (iso === vorauswahl) klassen.push("vorauswahl");
+      var punkte = "", label = formatiereDatum(iso);
       if (info) {
         if (info.veroeff) punkte += '<span class="kalender-punkt veroeff"></span>';
         if (info.entwurf) punkte += '<span class="kalender-punkt entwurf"></span>';
-        titelAttr = ' title="' + escapeHTML(info.eintraege.map(function (e) {
-          return e.titel + (e.entwurf ? " (Entwurf)" : "");
-        }).join(", ")) + '"';
+        label += ": " + info.eintraege.map(function (e) { return e.titel + (e.entwurf ? " (Entwurf)" : ""); }).join(", ");
       }
-      html += '<div class="' + klassen.join(" ") + '">' +
-        '<button type="button" data-datum="' + iso + '"' + titelAttr + ">" + t +
-        (punkte ? '<span class="kalender-punkte">' + punkte + "</span>" : "") +
-        "</button></div>";
+      html += '<div class="' + klassen.join(" ") + '"><button type="button" data-datum="' + iso + '" aria-label="' + escapeHTML(label) + '">' + t +
+        (punkte ? '<span class="kalender-punkte">' + punkte + "</span>" : "") + "</button></div>";
     }
     kalGitter.innerHTML = html;
   }
 
-  // Kalender an das aktuell gewählte Datum angleichen.
-  function aktualisiereDatumsansicht() {
+  var sheetDatum = $("sheet-datum");
+  function oeffneDatum() {
+    vorauswahl = null;
+    $("auswahl-info").hidden = true;
     kalenderMonat = monatAusDatum(feldDatum.value);
     renderKalender();
+    oeffneSheet(sheetDatum);
+  }
+  $("datum-chip").addEventListener("click", oeffneDatum);
+
+  function setzeDatum(iso) {
+    feldDatum.value = iso;
+    aktualisiereDatumsanzeige();
+    aktualisiereAktionen();
+    planeSpeichern();
   }
 
-  // Native Datumsauswahl -> Kalender nachziehen.
-  feldDatum.addEventListener("change", aktualisiereDatumsansicht);
-
-  // Klick auf einen Tag im Kalender = zeig, was an diesem Tag liegt:
-  //  - veröffentlichte Andacht (hat Vorrang) -> diese öffnen
-  //  - nur ein Entwurf -> diesen öffnen
-  //  - weder noch -> ein leerer Editor für einen neuen Beitrag an diesem Tag
-  //    (bewusst LEER; es wird nichts aus einer vorherigen Andacht übernommen).
-  // Vor dem Wechsel wird bei ungespeicherten Änderungen wie üblich nachgefragt.
+  // Tipp auf einen Tag: freier Tag -> Datum übernehmen. Belegter Tag -> zeigen,
+  // was dort liegt, mit „Öffnen“ oder „Trotzdem dieses Datum“.
   kalGitter.addEventListener("click", function (ev) {
     var knopf = ev.target.closest("button[data-datum]");
     if (!knopf) return;
     var iso = knopf.getAttribute("data-datum");
-
-    var eintraege = (belegtMap()[iso] || {}).eintraege || [];
-    var ziel = null;
-    for (var i = 0; i < eintraege.length; i++) {
-      if (!eintraege[i].entwurf) { ziel = eintraege[i]; break; } // veröffentlichte zuerst
-    }
-    if (!ziel && eintraege.length) ziel = eintraege[0]; // sonst der Entwurf
-
-    // Ist das Ziel (bzw. der leere Tag) bereits offen? Dann nichts tun.
-    if (ziel) {
-      if (aktuellerEintrag && ziel.datei === aktuellerEintrag.datei) return;
-    } else if (!aktuellerEintrag && iso === feldDatum.value && !hatInhalt(sammleFormular())) {
+    var andere = belegteAndere(iso);
+    var box = $("auswahl-info");
+    if (!andere.length) {
+      setzeDatum(iso);
+      schliesseSheet(sheetDatum);
       return;
     }
-
-    if (!darfVerlassen()) return;
-    if (ziel) oeffneEditor(ziel.datei);
-    else oeffneEditor(null, iso); // leerer Tag -> leer beginnen
+    vorauswahl = iso;
+    renderKalender();
+    var haupt = hauptEintrag(andere);
+    box.innerHTML = "";
+    var p = document.createElement("div");
+    p.textContent = formatiereDatum(iso) + " ist schon belegt: „" + haupt.titel + "“" + (haupt.entwurf ? " (Entwurf)" : "");
+    var kn = document.createElement("div");
+    kn.className = "sheet__knoepfe";
+    var oeffnen = document.createElement("button");
+    oeffnen.type = "button";
+    oeffnen.className = "knopf sekundaer klein";
+    oeffnen.textContent = "Diese öffnen";
+    oeffnen.addEventListener("click", async function () {
+      schliesseSheet(sheetDatum);
+      if (await darfVerlassen()) oeffneEditor(haupt.datei);
+    });
+    var trotzdem = document.createElement("button");
+    trotzdem.type = "button";
+    trotzdem.className = "knopf primaer klein";
+    trotzdem.textContent = "Trotzdem wählen";
+    trotzdem.addEventListener("click", function () { setzeDatum(iso); schliesseSheet(sheetDatum); });
+    kn.appendChild(oeffnen);
+    kn.appendChild(trotzdem);
+    box.appendChild(p);
+    box.appendChild(kn);
+    box.hidden = false;
   });
 
-  document.getElementById("kal-zurueck").addEventListener("click", function () {
+  feldDatum.addEventListener("change", function () {
+    if (!feldDatum.value) return;
+    kalenderMonat = monatAusDatum(feldDatum.value);
+    vorauswahl = null;
+    $("auswahl-info").hidden = true;
+    renderKalender();
+    aktualisiereDatumsanzeige();
+    aktualisiereAktionen();
+  });
+  $("kal-zurueck").addEventListener("click", function () {
     kalenderMonat = new Date(kalenderMonat.getFullYear(), kalenderMonat.getMonth() - 1, 1);
     renderKalender();
   });
-  document.getElementById("kal-vor").addEventListener("click", function () {
+  $("kal-vor").addEventListener("click", function () {
     kalenderMonat = new Date(kalenderMonat.getFullYear(), kalenderMonat.getMonth() + 1, 1);
     renderKalender();
   });
 
-  // --- Markdown-Symbolleiste (auf einem echten Textfeld) ---
-
-  // Ausgewählten Text mit Zeichen umschließen (fett/kursiv).
-  function umschliesse(vorher, nachher) {
+  // ===================================================================
+  // Markdown-Symbolleiste
+  // ===================================================================
+  // Text über execCommand einsetzen, damit „Rückgängig“ des Geräts/Browsers
+  // weiter funktioniert; sonst direkter Ersatz als Rückfall.
+  function ersetze(start, ende, text, selStart, selEnde) {
     var ta = feldInhalt;
-    var start = ta.selectionStart, ende = ta.selectionEnd, text = ta.value;
-    var sel = text.slice(start, ende);
-    var inhaltNeu = vorher + (sel || "") + nachher;
-    ta.value = text.slice(0, start) + inhaltNeu + text.slice(ende);
     ta.focus();
-    if (sel) {
-      ta.setSelectionRange(start, start + inhaltNeu.length);
-    } else {
-      var pos = start + vorher.length;
-      ta.setSelectionRange(pos, pos);
+    ta.setSelectionRange(start, ende);
+    var ok = false;
+    try { ok = document.execCommand("insertText", false, text); } catch (e) { ok = false; }
+    if (!ok || ta.value.slice(start, start + text.length) !== text) {
+      ta.value = ta.value.slice(0, start) + text + ta.value.slice(ende);
     }
+    ta.setSelectionRange(selStart, selEnde);
     nachBearbeitung();
   }
 
-  // Jede betroffene Zeile umformen (Überschrift/Zitat/Listen) – jeweils an/aus.
+  function umschliesse(vorher, nachher) {
+    var ta = feldInhalt;
+    var start = ta.selectionStart, ende = ta.selectionEnd;
+    var sel = ta.value.slice(start, ende);
+    var neu = vorher + sel + nachher;
+    if (sel) ersetze(start, ende, neu, start, start + neu.length);
+    else ersetze(start, ende, neu, start + vorher.length, start + vorher.length);
+  }
+
   function bearbeiteZeilen(transform) {
     var ta = feldInhalt;
     var start = ta.selectionStart, ende = ta.selectionEnd, text = ta.value;
     var von = text.lastIndexOf("\n", start - 1) + 1;
     var bis = text.indexOf("\n", ende);
     if (bis === -1) bis = text.length;
-    var zeilen = text.slice(von, bis).split("\n");
     var idx = 0;
-    var neu = zeilen.map(function (z) { return transform(z, idx++); }).join("\n");
-    ta.value = text.slice(0, von) + neu + text.slice(bis);
-    ta.focus();
-    ta.setSelectionRange(von, von + neu.length);
-    nachBearbeitung();
+    var neu = text.slice(von, bis).split("\n").map(function (z) { return transform(z, idx++); }).join("\n");
+    ersetze(von, bis, neu, von, von + neu.length);
   }
 
-  function fuegeLinkEin() {
+  async function fuegeLinkEin() {
     var ta = feldInhalt;
     var start = ta.selectionStart, ende = ta.selectionEnd;
     var sel = ta.value.slice(start, ende) || "Text";
-    var url = prompt("Link-Adresse (URL):", "https://");
-    if (url === null) return;
+    var url = await dialogFrage({
+      titel: "Link einfügen",
+      eingabe: { typ: "url", wert: "https://", platzhalter: "https://…" },
+      ok: "Einfügen",
+    });
+    if (url === false) return;
     var md = "[" + sel + "](" + (url.trim() || "https://") + ")";
-    ta.value = ta.value.slice(0, start) + md + ta.value.slice(ende);
-    ta.focus();
-    var pos = start + md.length;
-    ta.setSelectionRange(pos, pos);
-    nachBearbeitung();
+    ersetze(start, ende, md, start + md.length, start + md.length);
   }
 
   function nachBearbeitung() {
     autoWachsen(feldInhalt);
+    aktualisiereZaehler();
     planeSpeichern();
+  }
+
+  function setzeFokus(an) {
+    document.body.classList.toggle("fokus", an);
+    $("fokus-btn").setAttribute("aria-pressed", String(an));
+    $("fokus-btn").setAttribute("aria-label", an ? "Fokus-Modus beenden" : "Fokus-Schreibmodus");
+    if (an) setTimeout(function () { autoWachsen(feldInhalt); feldInhalt.focus(); }, 30);
   }
 
   var mdAktionen = {
     fett: function () { umschliesse("**", "**"); },
     kursiv: function () { umschliesse("*", "*"); },
+    anfuehrung: function () { umschliesse("„", "“"); },
     ueberschrift: function () {
-      bearbeiteZeilen(function (z) {
-        return /^#{1,6}\s/.test(z) ? z.replace(/^#{1,6}\s/, "") : "## " + z;
-      });
+      bearbeiteZeilen(function (z) { return /^#{1,6}\s/.test(z) ? z.replace(/^#{1,6}\s/, "") : "## " + z; });
     },
     zitat: function () {
-      bearbeiteZeilen(function (z) {
-        return /^>\s?/.test(z) ? z.replace(/^>\s?/, "") : "> " + z;
-      });
+      bearbeiteZeilen(function (z) { return /^>\s?/.test(z) ? z.replace(/^>\s?/, "") : "> " + z; });
     },
     liste: function () {
-      bearbeiteZeilen(function (z) {
-        return /^[-*]\s/.test(z) ? z.replace(/^[-*]\s/, "") : "- " + z;
-      });
+      bearbeiteZeilen(function (z) { return /^[-*]\s/.test(z) ? z.replace(/^[-*]\s/, "") : "- " + z; });
     },
     nummeriert: function () {
-      bearbeiteZeilen(function (z, i) {
-        return /^\d+\.\s/.test(z) ? z.replace(/^\d+\.\s/, "") : (i + 1) + ". " + z;
-      });
+      bearbeiteZeilen(function (z, i) { return /^\d+\.\s/.test(z) ? z.replace(/^\d+\.\s/, "") : (i + 1) + ". " + z; });
     },
     link: fuegeLinkEin,
+    fokus: function () { setzeFokus(!document.body.classList.contains("fokus")); },
+    hilfe: function () { oeffneSheet($("sheet-hilfe")); },
   };
 
-  document.getElementById("md-leiste").addEventListener("click", function (ev) {
+  var mdLeiste = $("md-leiste");
+  // Fokus im Textfeld halten, damit die Tastatur beim Tippen auf einen Knopf
+  // nicht zu- und wieder aufgeht.
+  mdLeiste.addEventListener("mousedown", function (ev) {
+    var k = ev.target.closest("button[data-md]");
+    if (k && k.getAttribute("data-md") !== "hilfe") ev.preventDefault();
+  });
+  mdLeiste.addEventListener("click", function (ev) {
     var knopf = ev.target.closest("button[data-md]");
     if (!knopf) return;
     ev.preventDefault();
     var aktion = mdAktionen[knopf.getAttribute("data-md")];
     if (aktion) aktion();
   });
-
-  var mdHilfe = document.getElementById("md-hilfe");
-  var mdHilfeBtn = document.getElementById("md-hilfe-btn");
-  mdHilfeBtn.addEventListener("click", function () {
-    var offen = mdHilfe.classList.toggle("versteckt");
-    mdHilfeBtn.classList.toggle("aktiv", !offen);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && document.body.classList.contains("fokus") && !document.querySelector("dialog.sheet[open]")) setzeFokus(false);
   });
 
-  // Auto-Speichern & Mitwachsen für den Andachtstext.
   feldInhalt.addEventListener("input", function () {
     autoWachsen(feldInhalt);
+    aktualisiereZaehler();
     planeSpeichern();
   });
-
-  // Eingaben in den normalen Feldern ebenfalls automatisch sichern.
-  [feldDatum, feldTitel, feldLosung, feldStelle, feldBeschreibung, feldSchlagwoerter].forEach(function (feld) {
-    feld.addEventListener("input", planeSpeichern);
+  [feldDatum, feldTitel, feldLosung, feldStelle, feldBeschreibung, feldSchlagwoerter, feldFrage].forEach(function (feld) {
+    feld.addEventListener("input", function () { aktualisiereZaehler(); planeSpeichern(); });
   });
+  // Enter im Titel/Stelle springt zum nächsten Feld statt nichts zu tun.
+  feldTitel.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); feldLosung.focus(); } });
+  feldStelle.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); feldInhalt.focus(); } });
 
-  // Aktuellen Stand sichern, bevor die Seite in den Hintergrund geht oder
-  // verlassen wird. Auf dem Handy ist "beforeunload" unzuverlässig; wenn der
-  // Browser den Tab beim Wegwischen wegwirft, greifen "visibilitychange"
-  // (versteckt) und "pagehide" – so bleiben Datum und Text erhalten.
-  function sichereFallsEditorOffen() {
-    if (!editorAnsicht.classList.contains("versteckt")) speichereLokalJetzt();
+  // ===================================================================
+  // Entwurf einfügen (Markdown mit Frontmatter)
+  // ===================================================================
+  function ohneAnfuehrung(v) {
+    v = String(v).trim();
+    if (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') {
+      try { return JSON.parse(v); } catch (e) { return v.slice(1, -1); }
+    }
+    if (v.length >= 2 && v[0] === "'" && v[v.length - 1] === "'") return v.slice(1, -1).replace(/''/g, "'");
+    return v;
   }
-  window.addEventListener("beforeunload", sichereFallsEditorOffen);
-  window.addEventListener("pagehide", sichereFallsEditorOffen);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") sichereFallsEditorOffen();
-  });
-
-  function zeigeWiederherstellen(text, stand) {
-    document.getElementById("wiederherstellen-text").textContent = text;
-    wiederherstellenHinweis.classList.remove("versteckt");
-    document.getElementById("wiederherstellen-btn").onclick = function () {
-      fuelleFormular(stand);
-      wiederherstellenHinweis.classList.add("versteckt");
-      speichereLokalJetzt();
-    };
-    document.getElementById("verwerfen-btn").onclick = function () {
-      loescheLokal(autospeicherSchluessel());
-      wiederherstellenHinweis.classList.add("versteckt");
-      autospeicherStatus.textContent = "";
-    };
+  function wertLesen(v) {
+    v = String(v).trim();
+    if (v[0] === "[") {
+      try { return JSON.parse(v); } catch (e) {
+        return v.replace(/^\[|\]$/g, "").split(",").map(ohneAnfuehrung).filter(Boolean);
+      }
+    }
+    return ohneAnfuehrung(v);
   }
 
-  // datei: Datei einer vorhandenen Andacht (sonst null = neue Andacht).
-  // vorgabeDatum: Datum für eine neue Andacht (z. B. per Kalendertag gewählt).
-  // autoWiederherstellen: gesicherten Stand sofort anwenden (ohne Nachfrage) –
-  //   für die Wiederherstellung nach einem mobilen Tab-Reload.
+  function parseEntwurf(roh) {
+    var text = String(roh || "").replace(/\r\n?/g, "\n").trim();
+    // Kopfteil suchen – auch wenn davor noch Text oder ein ```-Codeblock steht.
+    var m = text.match(/(?:^|\n)---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/);
+    if (!m) {
+      var nurText = text.replace(/^```[\w-]*\n/, "").replace(/\n```\s*$/, "").trim();
+      return { inhalt: nurText };
+    }
+    var daten = {}, listenSchluessel = null;
+    m[1].split("\n").forEach(function (zeile) {
+      var li = zeile.match(/^\s*-\s+(.*)$/);
+      if (li && listenSchluessel) { daten[listenSchluessel].push(ohneAnfuehrung(li[1])); return; }
+      var kv = zeile.match(/^([A-Za-zÄÖÜäöüß_]+)\s*:\s*(.*)$/);
+      if (!kv) return;
+      var k = kv[1].toLowerCase().replace("ö", "oe");
+      if (kv[2].trim() === "") { daten[k] = []; listenSchluessel = k; return; }
+      listenSchluessel = null;
+      daten[k] = wertLesen(kv[2]);
+    });
+    var ergebnis = { inhalt: m[2].replace(/\n```\s*$/, "").trim() };
+    ["titel", "losung", "stelle", "beschreibung", "frage"].forEach(function (k) {
+      if (daten[k] && typeof daten[k] === "string") ergebnis[k] = daten[k];
+    });
+    var sw = daten.schlagwoerter;
+    if (Array.isArray(sw)) ergebnis.schlagwoerter = sw.map(String).join(", ");
+    else if (typeof sw === "string" && sw) ergebnis.schlagwoerter = sw;
+    if (typeof daten.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daten.datum)) ergebnis.datum = daten.datum;
+    return ergebnis;
+  }
+
+  var sheetImport = $("sheet-import");
+  function oeffneImport() {
+    $("import-text").value = "";
+    oeffneSheet(sheetImport);
+  }
+  $("import-zwischenablage").addEventListener("click", async function () {
+    try {
+      var t = await navigator.clipboard.readText();
+      if (!t) throw new Error("leer");
+      $("import-text").value = t;
+    } catch (e) {
+      toast("Kein Zugriff auf die Zwischenablage – bitte ins Feld tippen, gedrückt halten und „Einfügen“ wählen.", "fehler");
+      $("import-text").focus();
+    }
+  });
+  $("import-uebernehmen").addEventListener("click", async function () {
+    var roh = $("import-text").value;
+    if (!roh.trim()) { toast("Das Feld ist noch leer.", "fehler"); return; }
+    var neu = parseEntwurf(roh);
+    var jetzt = sammleFormular();
+    if (hatInhalt(jetzt)) {
+      schliesseSheet(sheetImport);
+      var ok = await dialogFrage({
+        titel: "Felder überschreiben?",
+        text: "Titel, Text usw. werden durch den eingefügten Entwurf ersetzt.",
+        ok: "Überschreiben",
+        gefahr: true,
+      });
+      if (!ok) { oeffneSheet(sheetImport); return; }
+    }
+    var stand = Object.assign({}, jetzt, { titel: "", losung: "", stelle: "", beschreibung: "", schlagwoerter: "", frage: "" }, neu);
+    if (!neu.datum) stand.datum = jetzt.datum;
+    schliesseSheet(sheetImport);
+    fuelleFormular(stand);
+    speichereLokalJetzt();
+    var felder = ["titel", "losung", "stelle", "beschreibung", "schlagwoerter", "frage"].filter(function (k) { return neu[k]; }).length;
+    toast(felder ? "Entwurf übernommen (" + felder + " Felder + Text) – bitte kurz prüfen." : "Text übernommen (kein Kopfteil gefunden).", "erfolg");
+    window.scrollTo(0, 0);
+  });
+
+  // ===================================================================
+  // Editor öffnen / schließen
+  // ===================================================================
+  // datei: vorhandene Andacht (sonst null = neu). vorgabeDatum: Datum für eine
+  // neue Andacht. autoWiederherstellen: gesicherten Stand ohne Nachfrage
+  // anwenden (nach einem mobilen Tab-Reload).
   async function oeffneEditor(datei, vorgabeDatum, autoWiederherstellen) {
-    if (ladeGerade) return;      // Doppelklicks während des Ladens ignorieren
+    if (ladeGerade) return;
     ladeGerade = true;
     try {
-    var status = document.getElementById("editor-status");
-    status.textContent = "";
-    status.className = "status";
-    autospeicherStatus.textContent = "";
-    wiederherstellenHinweis.classList.add("versteckt");
-    document.getElementById("loeschen-btn").classList.add("versteckt");
-    mdHilfe.classList.add("versteckt");
-    mdHilfeBtn.classList.remove("aktiv");
-    zeigeBearbeiten();
+      if (sichtbar(listenAnsicht)) listenScroll = window.scrollY;
+      autospeicherStatus.textContent = "";
+      wiederherstellenHinweis.hidden = true;
+      zeigeBearbeiten();
 
-    if (!datei) {
-      // Neue Andacht (optional für einen bestimmten Tag)
-      aktuellerEintrag = null;
-      document.getElementById("editor-titel").textContent = "Neue Andacht";
-      fuelleFormular({ datum: vorgabeDatum || heute() });
-      aktualisiereDatumsansicht();
-      serverZustand = null;
-      aktualisiereAktionen();
-      zeigeNur(editorAnsicht);
-      merkeSitzung();
+      if (!datei) {
+        aktuellerEintrag = null;
+        $("editor-titel").textContent = "Neue Andacht";
+        fuelleFormular({ datum: vorgabeDatum || naechsterFreierTag() });
+        serverZustand = null;
+        aktualisiereAktionen();
+        zeigeNur(editorAnsicht);
+        setzeVerlauf("editor");
+        window.scrollTo(0, 0);
+        merkeSitzung();
 
-      var gesichertNeu = ladeLokal(autospeicherSchluessel());
-      if (autoWiederherstellen && gesichertNeu && lohntWiederherstellung(gesichertNeu.stand)) {
-        // Nach Tab-Reload: Stand (inkl. Datum) direkt übernehmen.
-        fuelleFormular(gesichertNeu.stand);
-        aktualisiereDatumsansicht();
-      } else if (!vorgabeDatum && gesichertNeu && hatInhalt(gesichertNeu.stand)) {
-        // „Echter“ Neuanfang: gesicherten Entwurf zum Weiterschreiben anbieten.
-        // (Beim Wechsel auf einen leeren Kalendertag soll bewusst leer begonnen werden.)
-        zeigeWiederherstellen("Es gibt einen nicht gespeicherten Entwurf. Weiterschreiben?", gesichertNeu.stand);
-      }
-      return;
-    }
-
-    ladeAnzeige(true);
-    try {
-      var e = await api("/api/andachten?datei=" + encodeURIComponent(datei));
-      aktuellerEintrag = { datei: e.datei, sha: e.sha, entwurf: e.entwurf === true, datum: e.datum || "" };
-      document.getElementById("editor-titel").textContent = e.entwurf ? "Entwurf bearbeiten" : "Andacht bearbeiten";
-      fuelleFormular({
-        datum: e.datum || heute(),
-        titel: e.titel || "",
-        losung: e.losung || "",
-        stelle: e.stelle || "",
-        beschreibung: e.beschreibung || "",
-        schlagwoerter: (e.schlagwoerter || []).join(", "),
-        inhalt: e.inhalt || "",
-      });
-      aktualisiereDatumsansicht();
-      serverZustand = JSON.stringify(sammleFormular());
-      document.getElementById("loeschen-btn").classList.remove("versteckt");
-      aktualisiereAktionen();
-      zeigeNur(editorAnsicht);
-      merkeSitzung();
-
-      // Lokal gesicherte, noch nicht gespeicherte Änderungen.
-      var gesichert = ladeLokal(autospeicherSchluessel());
-      if (gesichert && JSON.stringify(gesichert.stand) !== serverZustand) {
-        if (autoWiederherstellen && hatInhalt(gesichert.stand)) {
-          // Nach Tab-Reload: Stand (inkl. Datum) direkt übernehmen.
-          fuelleFormular(gesichert.stand);
-          aktualisiereDatumsansicht();
-        } else {
-          zeigeWiederherstellen("Es gibt lokale, noch nicht gespeicherte Änderungen. Wiederherstellen?", gesichert.stand);
+        var gesichertNeu = ladeLokal(autospeicherSchluessel());
+        if (autoWiederherstellen && gesichertNeu && lohntWiederherstellung(gesichertNeu.stand)) {
+          fuelleFormular(gesichertNeu.stand);
+        } else if (!vorgabeDatum && gesichertNeu && hatInhalt(gesichertNeu.stand)) {
+          zeigeWiederherstellen("Es gibt einen nicht gespeicherten Entwurf. Weiterschreiben?", gesichertNeu.stand);
         }
+        return;
       }
-    } catch (err) {
-      // Bei automatischer Wiederherstellung nicht mit einer Fehlermeldung stören –
-      // dann bleibt der Editor zu und es wird die Liste gezeigt.
-      if (autoWiederherstellen) { vergissSitzung(); return; }
-      alert(err.message);
-    } finally {
-      ladeAnzeige(false);
-    }
+
+      ladeAnzeige(true);
+      try {
+        var e = await api("/api/andachten?datei=" + encodeURIComponent(datei));
+        aktuellerEintrag = { datei: e.datei, sha: e.sha, entwurf: e.entwurf === true, datum: e.datum || "" };
+        $("editor-titel").textContent = e.entwurf ? "Entwurf bearbeiten" : "Andacht bearbeiten";
+        fuelleFormular({
+          datum: e.datum || heute(),
+          titel: e.titel || "",
+          losung: e.losung || "",
+          stelle: e.stelle || "",
+          beschreibung: e.beschreibung || "",
+          schlagwoerter: (e.schlagwoerter || []).join(", "),
+          frage: e.frage || "",
+          inhalt: e.inhalt || "",
+        });
+        serverZustand = vergleich(sammleFormular());
+        aktualisiereAktionen();
+        zeigeNur(editorAnsicht);
+        setzeVerlauf("editor");
+        window.scrollTo(0, 0);
+        merkeSitzung();
+
+        var gesichert = ladeLokal(autospeicherSchluessel());
+        if (gesichert && vergleich(gesichert.stand) !== serverZustand) {
+          if (autoWiederherstellen && hatInhalt(gesichert.stand)) {
+            fuelleFormular(gesichert.stand);
+          } else {
+            zeigeWiederherstellen("Es gibt lokale, noch nicht gespeicherte Änderungen. Wiederherstellen?", gesichert.stand);
+          }
+        }
+      } catch (err) {
+        if (autoWiederherstellen) { vergissSitzung(); return; }
+        if (err.status === 401) { zeigeNur(loginAnsicht); return; }
+        toast(err.message, "fehler");
+      } finally {
+        ladeAnzeige(false);
+      }
     } finally {
       ladeGerade = false;
     }
   }
 
-  // --- Vorschau ---
-  function zeigeBearbeiten() {
-    tabBearbeiten.classList.add("aktiv");
-    tabVorschau.classList.remove("aktiv");
-    formular.classList.remove("versteckt");
-    vorschauBereich.classList.add("versteckt");
-    // Höhen nach dem Wiederanzeigen neu berechnen (scrollHeight ist bei
-    // ausgeblendeten Elementen 0).
-    aktualisiereAutoHoehen();
+  // Für „Neue Andacht“: der nächste noch freie Tag ab heute – meist der, für
+  // den man gerade schreiben will.
+  function naechsterFreierTag() {
+    var belegt = belegtMap();
+    var iso = heute();
+    for (var i = 0; i < 60; i++) {
+      if (!belegt[iso]) return iso;
+      iso = isoPlusTage(iso, 1);
+    }
+    return heute();
   }
 
-  function formatiereDatum(iso) {
-    if (!iso) return "";
-    var d = new Date(iso + "T00:00:00");
-    if (isNaN(d.getTime())) return iso;
-    try {
-      return new Intl.DateTimeFormat("de-DE", {
-        weekday: "long", day: "numeric", month: "long", year: "numeric",
-      }).format(d);
-    } catch (e) { return iso; }
+  function schliesseEditor() {
+    ohneNachfrage = false;
+    vergissSitzung();
+    setzeFokus(false);
+    zeigeNur(listenAnsicht);
+    renderListe();
+    window.scrollTo(0, listenScroll);
+  }
+
+  // Editor nach erfolgreichem Speichern/Löschen ohne Rückfrage verlassen.
+  function verlasseEditorOhneFrage() {
+    ohneNachfrage = true;
+    if (history.state && history.state.ansicht === "editor") history.back();
+    else schliesseEditor();
+  }
+
+  $("zurueck-btn").addEventListener("click", zurueck);
+
+  // --- Vorschau ---
+  function zeigeBearbeiten() {
+    vorschauBtn.setAttribute("aria-pressed", "false");
+    formular.hidden = false;
+    vorschauBereich.hidden = true;
+    aktualisiereAutoHoehen();
   }
 
   function baueVorschauHTML() {
     var titel = feldTitel.value.trim() || "(ohne Titel)";
     var losung = feldLosung.value.trim();
     var stelle = feldStelle.value.trim();
-    var datumText = formatiereDatum(feldDatum.value);
+    var frage = feldFrage.value.trim();
+    var woerter = feldSchlagwoerter.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     var textHTML = "";
-    try { textHTML = marked.parse(feldInhalt.value || ""); } catch (e) { textHTML = ""; }
-
-    var losungHTML = "";
-    if (losung) {
-      losungHTML = '<p class="andacht__losung">' + escapeHTML(losung) +
-        (stelle ? ' <span class="andacht__stelle">(' + escapeHTML(stelle) + ')</span>' : "") + "</p>";
-    }
-
+    try { textHTML = marked.parse(feldInhalt.value || ""); } catch (e) { textHTML = "<p>" + escapeHTML(feldInhalt.value) + "</p>"; }
     return [
       '<!doctype html><html lang="de"><head><meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
       '<link rel="stylesheet" href="/css/fonts.css">',
       '<link rel="stylesheet" href="/css/style.css">',
-      "<style>body{margin:0}</style>",
-      '</head><body><main class="inhalt">',
-      '<article class="andacht"><header class="andacht__kopf">',
-      '<p class="andacht__datum"><time>' + escapeHTML(datumText) + "</time></p>",
+      "<style>body{margin:0}.inhalt{padding-top:1.25rem;padding-bottom:1.5rem}</style>",
+      '</head><body><div class="inhalt"><article class="andacht">',
+      '<div class="andacht__rand"><p><time>' + escapeHTML(formatiereDatum(feldDatum.value)) + "</time></p>",
+      stelle ? '<p class="rubrik">' + escapeHTML(stelle) + "</p>" : "",
+      '</div><div class="andacht__spalte">',
       '<h1 class="andacht__titel">' + escapeHTML(titel) + "</h1>",
-      losungHTML,
-      '</header><div class="andacht__text">' + textHTML + "</div>",
-      "</article></main></body></html>",
+      losung ? '<p class="andacht__losung">' + escapeHTML(losung) + (stelle ? ' <span class="andacht__stelle">' + escapeHTML(stelle) + "</span>" : "") + "</p>" : "",
+      '<div class="andacht__text">' + textHTML + "</div>",
+      frage ? '<aside class="frage"><p class="rubrik frage__rubrik">Frage für heute</p><p class="frage__text">' + escapeHTML(frage) + "</p></aside>" : "",
+      woerter.length ? '<ul class="schlagwoerter">' + woerter.map(function (w) { return '<li><span class="schlagwort">' + escapeHTML(w) + "</span></li>"; }).join("") + "</ul>" : "",
+      "</div></article></div></body></html>",
     ].join("");
   }
 
-  function zeigeVorschau() {
-    tabVorschau.classList.add("aktiv");
-    tabBearbeiten.classList.remove("aktiv");
-    formular.classList.add("versteckt");
-    vorschauBereich.classList.remove("versteckt");
-    document.getElementById("vorschau-rahmen").srcdoc = baueVorschauHTML();
-  }
-
-  tabBearbeiten.addEventListener("click", zeigeBearbeiten);
-  tabVorschau.addEventListener("click", zeigeVorschau);
-
-  // Eine vorhandene Andacht direkt in der Vorschau öffnen (aus der Liste).
-  async function oeffneVorschau(datei) {
-    await oeffneEditor(datei);
-    if (!editorAnsicht.classList.contains("versteckt")) zeigeVorschau();
-  }
-
-  // Aktionsleiste an den Zustand anpassen:
-  //  - Neue Andacht / Entwurf: „Veröffentlichen“ + „Als Entwurf speichern“.
-  //    Beim Veröffentlichen meldet der Server automatisch per Telegram, sobald
-  //    die Andacht online ist.
-  //  - Bereits veröffentlichte Andacht: „Korrektur speichern“ (ändert den Text,
-  //    OHNE erneut zu benachrichtigen) + „Per Telegram benachrichtigen“ (stößt
-  //    die Meldung von Hand an – nur möglich, wenn die Andacht schon online ist).
-  function aktualisiereAktionen() {
-    meldenStatus.textContent = "";
-    meldenStatus.className = "status";
-    // Speicher-Knöpfe beim Öffnen immer aktiv (nach einem Speichern bleiben sie
-    // bis zum nächsten Öffnen gesperrt).
-    veroeffentlichenBtn.disabled = false;
-    entwurfBtn.disabled = false;
-
-    var veroeffentlicht = Boolean(aktuellerEintrag && !aktuellerEintrag.entwurf);
-
-    if (veroeffentlicht) {
-      veroeffentlichenBtn.textContent = "Korrektur speichern";
-      entwurfBtn.classList.add("versteckt");
-      meldenBtn.classList.remove("versteckt");
-
-      var datum = aktuellerEintrag.datum || feldDatum.value;
-      var schonOnline = !datum || datum <= heute();
-      meldenBtn.disabled = !schonOnline;
-      meldenBtn.title = schonOnline
-        ? "Sendet die Andacht (noch einmal) in den Telegram-Kanal – nur, wenn sie wirklich online ist."
-        : "Erst ab dem Erscheinungstag möglich (" + formatiereDatum(datum) + ").";
-      aktionenHinweis.textContent = schonOnline
-        ? "„Korrektur speichern“ ändert den Text, ohne erneut zu benachrichtigen. „Per Telegram benachrichtigen“ stößt die Meldung von Hand an – z. B. falls sie beim Veröffentlichen nicht ankam."
-        : "Diese Andacht ist vorgeplant und erscheint automatisch am " + formatiereDatum(datum) +
-          " um 6 Uhr. Erst dann lässt sie sich per Telegram melden.";
-    } else {
-      veroeffentlichenBtn.textContent = "Veröffentlichen";
-      entwurfBtn.classList.remove("versteckt");
-      meldenBtn.classList.add("versteckt");
-      meldenBtn.disabled = false;
-      aktionenHinweis.textContent =
-        "Beim Veröffentlichen wird – sobald die Andacht online ist – automatisch per Telegram benachrichtigt.";
-    }
-  }
-
-  // Manuelle Telegram-Meldung für die gerade geöffnete, veröffentlichte Andacht.
-  meldenBtn.addEventListener("click", async function () {
-    if (!aktuellerEintrag) return;
-    meldenStatus.className = "status";
-    meldenStatus.textContent = "Prüfe, ob die Andacht online ist, und melde per Telegram …";
-    meldenBtn.disabled = true;
+  var vorschauRahmen = $("vorschau-rahmen");
+  // Höhe des Rahmens an den Inhalt anpassen: kein Scrollen im Scrollen.
+  vorschauRahmen.addEventListener("load", function () {
     try {
-      var daten = await api("/api/andacht-melden", {
-        method: "POST",
-        body: JSON.stringify({ datei: aktuellerEintrag.datei }),
-      });
-      meldenStatus.className = "status erfolg";
-      meldenStatus.textContent = (daten && daten.meldung) || "Per Telegram gemeldet.";
-    } catch (e) {
-      meldenStatus.className = "status fehler";
-      meldenStatus.textContent = e.message || "Melden fehlgeschlagen.";
-    } finally {
-      // Wieder freigeben (erneuter Versuch möglich), außer bei künftigem Datum.
-      var datum = aktuellerEintrag.datum || feldDatum.value;
-      meldenBtn.disabled = Boolean(datum && datum > heute());
-    }
+      var doc = vorschauRahmen.contentDocument;
+      var passe = function () { vorschauRahmen.style.height = (doc.documentElement.scrollHeight + 4) + "px"; };
+      passe();
+      setTimeout(passe, 300);
+      if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(passe);
+    } catch (e) {}
   });
 
-  // --- Speichern (Entwurf oder Veröffentlichen) ---
+  function zeigeVorschau() {
+    setzeFokus(false);
+    vorschauBtn.setAttribute("aria-pressed", "true");
+    formular.hidden = true;
+    vorschauBereich.hidden = false;
+    vorschauRahmen.srcdoc = baueVorschauHTML();
+    window.scrollTo(0, 0);
+  }
+  vorschauBtn.addEventListener("click", function () {
+    if (vorschauBereich.hidden) zeigeVorschau(); else zeigeBearbeiten();
+  });
+
+  // --- Aktionsleiste & Menü an den Zustand anpassen ---
+  //  - Neu / Entwurf: „Veröffentlichen“ + „Entwurf“. Beim Veröffentlichen meldet
+  //    der Server automatisch per Telegram/E-Mail, sobald die Andacht online ist.
+  //  - Veröffentlicht: „Korrektur speichern“ (ohne erneute Meldung); Telegram
+  //    von Hand über das Menü.
+  function istVeroeffentlicht() { return Boolean(aktuellerEintrag && !aktuellerEintrag.entwurf); }
+  function aktualisiereAktionen() {
+    veroeffentlichenBtn.disabled = false;
+    entwurfBtn.disabled = false;
+    var zukunft = feldDatum.value > heute();
+    if (istVeroeffentlicht()) {
+      veroeffentlichenBtn.textContent = "Korrektur speichern";
+      entwurfBtn.hidden = true;
+      aktionenHinweis.textContent = "„Korrektur speichern“ ändert den Text, ohne erneut zu benachrichtigen. Eine Telegram-Meldung lässt sich über das Menü (⋮) von Hand anstoßen.";
+    } else {
+      veroeffentlichenBtn.textContent = zukunft ? "Einplanen" : "Veröffentlichen";
+      entwurfBtn.hidden = false;
+      aktionenHinweis.textContent = zukunft
+        ? "„Einplanen“: Die Andacht erscheint automatisch am " + formatiereDatum(feldDatum.value) + " um 6 Uhr – dann wird auch per Telegram/E-Mail benachrichtigt."
+        : "Beim Veröffentlichen wird – sobald die Andacht online ist – automatisch per Telegram/E-Mail benachrichtigt.";
+    }
+  }
+
+  $("editor-menue-btn").addEventListener("click", function () {
+    var eintraege = [];
+    eintraege.push({ text: "Entwurf einfügen", hinweis: "Fertigen Text mit Kopfteil (z. B. von Claude) einfügen – füllt alle Felder", aktion: oeffneImport });
+    if (istVeroeffentlicht()) {
+      var datum = aktuellerEintrag.datum || feldDatum.value;
+      var schonOnline = !datum || datum <= heute();
+      eintraege.push({
+        text: "Per Telegram benachrichtigen",
+        hinweis: schonOnline ? "Sendet die Andacht (noch einmal) in den Kanal – z. B. falls die Meldung nicht ankam" : "Erst ab dem Erscheinungstag möglich (" + formatiereDatum(datum) + ")",
+        deaktiviert: !schonOnline,
+        aktion: melden,
+      });
+      if (schonOnline) {
+        eintraege.push({
+          text: "Auf der Website ansehen",
+          aktion: function () { window.open("/andachten/" + aktuellerEintrag.datum + "/" + slugAusDatei(aktuellerEintrag.datei) + "/", "_blank"); },
+        });
+      }
+      eintraege.push({ text: "Zurück zum Entwurf machen", hinweis: "Nimmt die Andacht von der Website, bis sie wieder veröffentlicht wird", aktion: function () { speichern(true); } });
+    }
+    eintraege.push({ text: "Fokus-Schreibmodus", hinweis: "Nur der Text, ohne Ablenkung", aktion: function () { setzeFokus(true); } });
+    eintraege.push({ text: "Formatierungshilfe", aktion: function () { oeffneSheet($("sheet-hilfe")); } });
+    if (aktuellerEintrag) eintraege.push({ text: "Löschen", gefahr: true, aktion: loeschen });
+    zeigeMenue(eintraege);
+  });
+
+  // Manuelle Telegram-Meldung für die geöffnete, veröffentlichte Andacht.
+  async function melden() {
+    if (!aktuellerEintrag) return;
+    toast("Prüfe, ob die Andacht online ist, und melde per Telegram …");
+    ladeAnzeige(true);
+    try {
+      var daten = await api("/api/andacht-melden", { method: "POST", body: JSON.stringify({ datei: aktuellerEintrag.datei }) });
+      toast((daten && daten.meldung) || "Per Telegram gemeldet.", "erfolg");
+    } catch (e) {
+      toast(e.message || "Melden fehlgeschlagen.", "fehler");
+    } finally {
+      ladeAnzeige(false);
+    }
+  }
+
+  // ===================================================================
+  // Speichern / Löschen
+  // ===================================================================
   async function speichern(alsEntwurf) {
-    var status = document.getElementById("editor-status");
     var daten = {
       datum: feldDatum.value,
       titel: feldTitel.value.trim(),
@@ -1620,32 +2138,31 @@
       stelle: feldStelle.value.trim(),
       beschreibung: feldBeschreibung.value.trim(),
       schlagwoerter: feldSchlagwoerter.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+      frage: feldFrage.value.trim(),
       inhalt: feldInhalt.value,
       entwurf: alsEntwurf,
     };
 
+    if (!daten.datum) { toast("Bitte ein Datum wählen.", "fehler"); oeffneDatum(); return; }
     if (!daten.titel) {
-      status.textContent = "Bitte zuerst einen Titel eingeben.";
-      status.className = "status fehler";
+      zeigeBearbeiten();
+      toast("Bitte zuerst einen Titel eingeben.", "fehler");
+      feldTitel.focus();
       return;
     }
     if (!alsEntwurf && !daten.inhalt.trim()) {
-      status.textContent = "Zum Veröffentlichen bitte einen Andachtstext schreiben (oder erst als Entwurf speichern).";
-      status.className = "status fehler";
+      zeigeBearbeiten();
+      toast("Zum Veröffentlichen fehlt noch der Andachtstext (oder erst als Entwurf speichern).", "fehler");
+      feldInhalt.focus();
       return;
     }
 
-    // Wurde eine bereits veröffentlichte Andacht bearbeitet? Dann ist das eine
-    // Korrektur (kein erneutes Melden) – für die passende Erfolgsmeldung.
-    var warVeroeffentlicht = Boolean(aktuellerEintrag && !aktuellerEintrag.entwurf);
-
-    if (speichertGerade) return; // Doppel-Speichern verhindern
+    var warVeroeffentlicht = istVeroeffentlicht();
+    if (speichertGerade) return;
     speichertGerade = true;
     veroeffentlichenBtn.disabled = true;
     entwurfBtn.disabled = true;
     ladeAnzeige(true);
-    status.textContent = "Speichere …";
-    status.className = "status";
 
     var alterSchluessel = autospeicherSchluessel();
     var erfolg = false;
@@ -1658,35 +2175,25 @@
         await api("/api/andachten", { method: "POST", body: JSON.stringify(daten) });
       }
       erfolg = true;
-      // Auto-Speicher-Stände aufräumen; die Sitzung ist abgeschlossen.
       loescheLokal(alterSchluessel);
       loescheLokal("gdft:auto:neu");
       vergissSitzung();
-      letzterAutoStand = JSON.stringify(sammleFormular()); // nach dem Speichern nicht erneut lokal sichern
+      letzterAutoStand = JSON.stringify(sammleFormular());
 
-      if (alsEntwurf) {
-        status.textContent = "Als Entwurf gespeichert (noch nicht öffentlich sichtbar).";
-      } else if (daten.datum > heute()) {
-        status.textContent = "Gespeichert. Diese Andacht ist vorgeplant und erscheint automatisch am " + formatiereDatum(daten.datum) + ".";
-      } else if (warVeroeffentlicht) {
-        status.textContent = "Korrektur gespeichert. Die Seite baut jetzt neu (kann 1–2 Minuten dauern). Es wird nicht erneut per Telegram benachrichtigt.";
-      } else {
-        status.textContent = "Veröffentlicht. Die Seite baut jetzt neu (kann 1–2 Minuten dauern).";
-      }
-      status.className = "status erfolg";
-      setTimeout(ladeListe, 1200);
+      var meldung;
+      if (alsEntwurf) meldung = warVeroeffentlicht ? "Zurück zum Entwurf gemacht – nicht mehr öffentlich sichtbar." : "Als Entwurf gespeichert (noch nicht öffentlich sichtbar).";
+      else if (daten.datum > heute()) meldung = "Eingeplant – erscheint automatisch am " + formatiereDatum(daten.datum) + ".";
+      else if (warVeroeffentlicht) meldung = "Korrektur gespeichert. Die Seite baut neu (1–2 Minuten), ohne erneute Benachrichtigung.";
+      else meldung = "Veröffentlicht. Die Seite baut jetzt neu (1–2 Minuten).";
+      toast(meldung, "erfolg", 6000);
+      verlasseEditorOhneFrage();
+      ladeListe({ ohneWiederherstellung: true });
     } catch (err) {
-      if (err.status === 401) {
-        zeigeNeuAnmeldung(status, function () { speichern(alsEntwurf); });
-      } else {
-        status.textContent = err.message;
-        status.className = "status fehler";
-      }
+      if (err.status === 401) neuAnmelden(function () { speichern(alsEntwurf); });
+      else toast(err.message, "fehler");
     } finally {
       ladeAnzeige(false);
       speichertGerade = false;
-      // Bei Erfolg bleiben die Knöpfe gesperrt, bis die Ansicht wechselt bzw.
-      // der Editor erneut geöffnet wird; bei einem Fehler wieder freigeben.
       if (!erfolg) {
         veroeffentlichenBtn.disabled = false;
         entwurfBtn.disabled = false;
@@ -1694,13 +2201,19 @@
     }
   }
 
-  document.getElementById("veroeffentlichen-btn").addEventListener("click", function () { speichern(false); });
-  document.getElementById("entwurf-btn").addEventListener("click", function () { speichern(true); });
+  veroeffentlichenBtn.addEventListener("click", function () { speichern(false); });
+  entwurfBtn.addEventListener("click", function () { speichern(true); });
 
-  document.getElementById("loeschen-btn").addEventListener("click", async function () {
+  async function loeschen() {
     if (!aktuellerEintrag) return;
-    if (!confirm("Diese Andacht wirklich endgültig löschen?")) return;
-    var status = document.getElementById("editor-status");
+    var ok = await dialogFrage({
+      titel: "Andacht löschen?",
+      text: "„" + (feldTitel.value.trim() || aktuellerEintrag.datei) + "“ wird endgültig gelöscht.",
+      ok: "Endgültig löschen",
+      gefahr: true,
+    });
+    if (!ok) return;
+    ladeAnzeige(true);
     try {
       await api("/api/andachten", {
         method: "DELETE",
@@ -1708,12 +2221,16 @@
       });
       loescheLokal(autospeicherSchluessel());
       vergissSitzung();
-      ladeListe();
+      toast("Gelöscht.", "erfolg");
+      verlasseEditorOhneFrage();
+      ladeListe({ ohneWiederherstellung: true });
     } catch (err) {
-      status.textContent = err.message;
-      status.className = "status fehler";
+      if (err.status === 401) neuAnmelden(loeschen);
+      else toast(err.message, "fehler");
+    } finally {
+      ladeAnzeige(false);
     }
-  });
+  }
 
   // Beim Laden direkt prüfen, ob bereits eine gültige Sitzung besteht.
   ladeListe();
